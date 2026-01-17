@@ -42,7 +42,9 @@ const App = () => {
 
   // If host is logged in but has no trips, or specifically triggers setup
   useEffect(() => {
-    if (isHost && allTrips.length === 1 && allTrips[0].id === 'default' && !localStorage.getItem('trip_initialized')) {
+    // Only check if we haven't already marked initialization complete
+    const hasInitialized = localStorage.getItem('trip_initialized');
+    if (isHost && !hasInitialized && allTrips.length === 1 && allTrips[0].id === 'default') {
         setIsSettingUp(true);
     }
   }, [isHost, allTrips]);
@@ -75,7 +77,12 @@ const App = () => {
   if (isHost && isSettingUp) {
       return (
           <Suspense fallback={<LoadingScreen />}>
-              <HostOnboarding onComplete={() => { setIsSettingUp(false); localStorage.setItem('trip_initialized', 'true'); }} />
+              <HostOnboarding onComplete={() => { 
+                  localStorage.setItem('trip_initialized', 'true');
+                  setIsSettingUp(false);
+                  // Force a reload to ensure context state is clean for the new trip
+                  window.location.reload(); 
+              }} />
           </Suspense>
       );
   }

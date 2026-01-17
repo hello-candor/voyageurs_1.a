@@ -362,20 +362,8 @@ const AuthForm = ({ onBack, onComplete, initialMode = 'signup' }: { onBack: () =
             // New Host Signup Flow
             await signupHost(email, password);
             
-            // IMPORTANT: Create the Host's User Profile in UserContext too
-            // This ensures name/email persist into the Onboarding Flow (which uses UserContext)
-            guestLogin(
-                name || email.split('@')[0], 
-                email, 
-                1, 
-                'Confirmed', 
-                '', 
-                '', 
-                {}, 
-                { shareSocial: true, sharePhone: true, shareInterests: true, publicRegistry: true }
-            );
-
-            // Reset trip state to ensure Onboarding Flow triggers correctly in App.tsx
+            // CRITICAL: Reset trip state to ensure Onboarding Flow triggers correctly in App.tsx
+            // This forces the App to see "Default" state on next load, enabling the wizard.
             localStorage.removeItem('trip_initialized');
             localStorage.removeItem('voyageur_trips');
             localStorage.removeItem('voyageur_active_trip');
@@ -529,7 +517,6 @@ const Navbar = ({ onAuth, onLogin }: { onAuth: () => void, onLogin: () => void }
           >
               {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
           </button>
-          <ButtonComp onClick={onLogin} variant="secondary" size="sm">Login</ButtonComp>
           <ButtonComp onClick={onAuth} size="sm">Start Planning</ButtonComp>
         </div>
       </div>
@@ -765,9 +752,9 @@ export const MarketingPage = ({ onHostLogin, onPrivacyClick, onTermsClick }: any
                 </div>
 
                 {/* Visual Side */}
-                <div className="lg:w-1/2 relative h-[600px] w-full">
-                    {/* Floating Card */}
-                    <div className="absolute top-1/2 left-0 z-20 bg-white/90 dark:bg-[#0f172a]/90 backdrop-blur-xl p-4 rounded-3xl shadow-2xl border border-white dark:border-slate-800 transform -translate-y-1/2 -translate-x-12 hidden lg:block animate-in slide-in-from-left-8 duration-1000 delay-300">
+                <div className="lg:w-1/2 relative h-[600px] w-full group perspective-1000">
+                    {/* Floating Card - moved to z-40 to stay on top, added motion */}
+                    <div className="absolute top-1/2 left-0 z-40 bg-white/90 dark:bg-[#0f172a]/90 backdrop-blur-xl p-4 rounded-3xl shadow-2xl border border-white dark:border-slate-800 transform -translate-y-1/2 -translate-x-12 hidden lg:block animate-in slide-in-from-left-8 duration-1000 delay-300 transition-transform group-hover:translate-x-[-3rem] group-hover:scale-105">
                         <div className="flex items-center gap-4">
                             <div className="w-14 h-14 bg-med-terracotta dark:bg-[#C25E3E] rounded-full flex items-center justify-center text-white shadow-lg shadow-med-terracotta/30">
                                 <CheckCircle size={24} />
@@ -780,11 +767,13 @@ export const MarketingPage = ({ onHostLogin, onPrivacyClick, onTermsClick }: any
                     </div>
 
                     {/* Image Grid */}
-                    <div className="absolute top-0 right-0 w-4/5 h-4/5 rounded-[3rem] overflow-hidden shadow-2xl border-8 border-white dark:border-slate-800 transform rotate-3 z-10">
+                    {/* Top Right Card */}
+                    <div className="absolute top-0 right-0 w-4/5 h-4/5 rounded-[3rem] overflow-hidden shadow-2xl border-8 border-white dark:border-slate-800 transform rotate-3 z-10 transition-all duration-700 ease-out group-hover:rotate-6 group-hover:translate-x-4 hover:!z-30 hover:!scale-105 hover:!rotate-0 cursor-pointer">
                         <img src="https://images.unsplash.com/photo-1659882751335-43e664461e6d?q=80&w=735&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" className="w-full h-full object-cover" alt="Mediterranean street scene" />
                     </div>
-                    <div className="absolute bottom-0 left-8 w-3/5 h-3/5 rounded-[3rem] overflow-hidden shadow-2xl border-8 border-white dark:border-slate-800 transform -rotate-6 z-0">
-                        <img src="https://images.unsplash.com/photo-1527529482837-4698179dc6ce?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" className="w-full h-full object-cover" alt="Friends celebrating" />
+                    {/* Bottom Left Card */}
+                    <div className="absolute bottom-0 left-8 w-3/5 h-3/5 rounded-[3rem] overflow-hidden shadow-2xl border-8 border-white dark:border-slate-800 transform -rotate-6 z-0 transition-all duration-700 ease-out group-hover:-rotate-12 group-hover:-translate-x-4 hover:!z-30 hover:!scale-105 hover:!rotate-0 cursor-pointer">
+                        <img src="https://images.unsplash.com/photo-1474925558543-e7a5f06e733e?q=80&w=1170&auto=format&fit=crop" className="w-full h-full object-cover" alt="Friends jumping into water" />
                     </div>
                 </div>
             </div>
@@ -836,16 +825,17 @@ export const MarketingPage = ({ onHostLogin, onPrivacyClick, onTermsClick }: any
                     </div>
                 </div>
                 
-                <div className="lg:w-1/2 relative h-[600px] w-full">
+                <div className="lg:w-1/2 relative h-[600px] w-full group">
                     {/* Visual overlap design */}
-                    <div className="absolute top-0 left-0 w-4/5 h-4/5 rounded-[3rem] overflow-hidden border-8 border-white/10 dark:border-slate-800/50 shadow-2xl transform -rotate-6 z-0 will-change-transform">
-                        <img src="https://images.unsplash.com/photo-1474925558543-e7a5f06e733e?q=80&w=1170&auto=format&fit=crop" className="w-full h-full object-cover opacity-60 mix-blend-overlay" alt="Friends jumping into water" />
-                        <div className="absolute inset-0 bg-[#1E4472]/40 mix-blend-multiply"></div>
+                    {/* Top Left Card (was z-0) */}
+                    <div className="absolute top-0 left-0 w-4/5 h-4/5 rounded-[3rem] overflow-hidden border-8 border-white/10 dark:border-slate-800/50 shadow-2xl transform -rotate-6 z-0 will-change-transform transition-all duration-700 ease-out group-hover:-rotate-12 group-hover:-translate-x-4 hover:!z-30 hover:!scale-105 hover:!rotate-0 cursor-pointer">
+                        <img src="https://images.unsplash.com/photo-1474925558543-e7a5f06e733e?q=80&w=1170&auto=format&fit=crop" className="w-full h-full object-cover" alt="Friends jumping into water" />
                     </div>
-                    <div className="absolute bottom-0 right-4 w-3/5 h-3/5 rounded-[3rem] overflow-hidden border-8 border-white/20 dark:border-slate-800 shadow-2xl transform rotate-12 z-10 will-change-transform">
+                    {/* Bottom Right Card (was z-10) */}
+                    <div className="absolute bottom-0 right-4 w-3/5 h-3/5 rounded-[3rem] overflow-hidden border-8 border-white/20 dark:border-slate-800 shadow-2xl transform rotate-12 z-10 will-change-transform transition-all duration-700 ease-out group-hover:rotate-12 group-hover:translate-x-4 hover:!z-30 hover:!scale-105 hover:!rotate-0 cursor-pointer">
                         <img src="https://images.unsplash.com/photo-1536607961765-592e80bcc19e?q=80&w=1170&auto=format&fit=crop" className="w-full h-full object-cover" alt="Group celebrating" />
                     </div>
-                    <div className="absolute bottom-[-30px] left-1/2 -translate-x-1/2 z-20 bg-white/10 dark:bg-slate-900/10 backdrop-blur-xl p-8 rounded-[2rem] shadow-2xl max-w-xs border border-white/20 dark:border-white/10 text-center">
+                    <div className="absolute bottom-[-30px] left-1/2 -translate-x-1/2 z-40 bg-white/10 dark:bg-slate-900/10 backdrop-blur-xl p-8 rounded-[2rem] shadow-2xl max-w-xs border border-white/20 dark:border-white/10 text-center transition-transform duration-500 group-hover:translate-y-4">
                         <div className="w-10 h-1 bg-med-terracotta dark:bg-[#C25E3E] mb-4 mx-auto"></div>
                         <p className="font-heading text-2xl text-white italic leading-relaxed drop-shadow-sm">"Finally, an app that understands group dynamics."</p>
                     </div>
