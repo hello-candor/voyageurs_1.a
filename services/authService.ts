@@ -9,7 +9,6 @@
 export const authService = {
   /**
    * Simulates a secure host login.
-   * Replaces client-side string comparison with an async "API" call.
    */
   loginHost: async (password: string): Promise<boolean> => {
     // Simulate network latency
@@ -32,6 +31,20 @@ export const authService = {
     );
 
     return isValid;
+  },
+
+  /**
+   * Simulates creating a new host account.
+   * Allows any valid email/password combination to create a new host session.
+   */
+  createHostAccount: async (email: string, password: string): Promise<boolean> => {
+    // Simulate network latency
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    
+    // In a real app, this would create the user record.
+    // For the prototype, we just allow the flow to proceed.
+    console.log(`Creating host account for ${email}`);
+    return true;
   },
 
   logoutHost: async (): Promise<void> => {

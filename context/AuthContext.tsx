@@ -8,6 +8,7 @@ interface AuthContextType {
   isLoading: boolean;
   error: string | null;
   loginHost: (password: string) => Promise<boolean>;
+  signupHost: (email: string, password: string) => Promise<void>;
   logoutHost: () => Promise<void>;
 }
 
@@ -33,9 +34,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const success = await authService.loginHost(password);
       if (success) {
         setIsHost(true);
-        // Use sessionStorage equivalent behavior for security (clears on close)
-        // For this demo using safeStorage wrapper which uses localStorage, 
-        // but in real auth we'd use a token.
         safeStorage.setItem('host_session', 'active');
         return true;
       } else {
@@ -45,6 +43,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch (err) {
       setError('Authentication failed');
       return false;
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  const signupHost = useCallback(async (email: string, password: string) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      await authService.createHostAccount(email, password);
+      setIsHost(true);
+      safeStorage.setItem('host_session', 'active');
+    } catch (err) {
+      setError('Signup failed. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -63,8 +75,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     isLoading,
     error,
     loginHost,
+    signupHost,
     logoutHost
-  }), [isHost, isLoading, error, loginHost, logoutHost]);
+  }), [isHost, isLoading, error, loginHost, signupHost, logoutHost]);
 
   return (
     <AuthContext.Provider value={value}>

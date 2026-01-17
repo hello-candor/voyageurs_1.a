@@ -7,7 +7,7 @@ import { Navigation } from './components/Navigation';
 import { TheCelebration } from './components/TheCelebration';
 import { Gallery } from './components/Gallery';
 import { InstallPrompt } from './components/InstallPrompt';
-import { ArrowUp, Lock, Loader2, Heart } from 'lucide-react';
+import { ArrowUp, Lock, Loader2, Heart, Anchor } from 'lucide-react';
 import { useUser } from './context/UserContext';
 import { useAuth } from './context/AuthContext';
 import { useAppConfig } from './context/AppConfigContext';
@@ -115,21 +115,29 @@ const App = () => {
             <Gallery />
           </main>
     
-          <footer className="bg-[#030712] py-20 border-t border-white/5 relative z-10 transition-colors duration-300">
-            <div className="w-full max-w-xl mx-auto flex flex-col items-center justify-center text-center px-6 space-y-5">
-                <div className="flex items-center justify-center gap-8 text-[13px] font-medium text-slate-400">
-                    <button onClick={() => setShowPrivacy(true)} className="hover:text-white transition-colors duration-300">Privacy Policy</button>
-                    <button onClick={() => setShowTerms(true)} className="hover:text-white transition-colors duration-300">Terms of Service</button>
-                    <button onClick={() => setShowAdmin(true)} className="hover:text-white transition-colors duration-300 flex items-center gap-1.5 opacity-60 hover:opacity-100">
+          <footer className="bg-white dark:bg-slate-900 py-16 border-t border-gray-100 dark:border-gray-800 relative z-10 transition-colors duration-300">
+            <div className="w-full max-w-xl mx-auto flex flex-col items-center justify-center text-center px-6 space-y-6">
+                
+                <div className="w-10 h-10 bg-med-blue dark:bg-white text-white dark:text-med-blue rounded-full flex items-center justify-center shadow-lg shadow-med-blue/20 dark:shadow-none mb-2">
+                    <Anchor size={20} />
+                </div>
+
+                <div className="flex items-center justify-center gap-6 md:gap-8 text-[11px] font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500">
+                    <button onClick={() => setShowPrivacy(true)} className="hover:text-med-blue dark:hover:text-white transition-colors duration-300">Privacy Policy</button>
+                    <button onClick={() => setShowTerms(true)} className="hover:text-med-blue dark:hover:text-white transition-colors duration-300">Terms of Service</button>
+                    <button onClick={() => setShowAdmin(true)} className="hover:text-med-blue dark:hover:text-white transition-colors duration-300 flex items-center gap-1.5">
                       <Lock size={12} className="mb-0.5" /> Host Login
                     </button>
                 </div>
-                <p className="text-[13px] text-slate-500 font-medium tracking-wide">
-                    © 2026 Candor Digital Group. All rights reserved.
-                </p>
-                <p className="flex items-center justify-center gap-1.5 text-[13px] text-slate-500 font-medium">
-                    Designed with <Heart size={14} className="text-red-500 fill-red-500 mx-0.5" /> in Chicago
-                </p>
+                
+                <div className="space-y-2">
+                    <p className="text-[10px] text-gray-300 dark:text-gray-700 font-medium tracking-wide">
+                        © 2026 Candor Digital Group. All rights reserved.
+                    </p>
+                    <p className="flex items-center justify-center gap-1.5 text-[10px] text-gray-300 dark:text-gray-700 font-medium">
+                        Designed with <Heart size={10} className="text-med-terracotta fill-med-terracotta mx-0.5" /> in Chicago
+                    </p>
+                </div>
             </div>
           </footer>
     

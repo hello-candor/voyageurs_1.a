@@ -172,7 +172,6 @@ const ButtonComp = ({
   };
 
   const variants = {
-    // UPDATED: Use dark terracotta (#C25E3E) in dark mode to avoid yellow tones
     primary: "bg-[#E2923D] dark:bg-[#C25E3E] text-white hover:bg-[#d17e2b] dark:hover:bg-[#A04028] shadow-xl hover:shadow-2xl shadow-[#E2923D]/20 dark:shadow-none border border-transparent",
     secondary: "bg-transparent border border-med-terracotta text-med-terracotta hover:bg-med-terracotta hover:text-white dark:hover:text-white transition-all",
     terracotta: "bg-med-terracotta text-white hover:bg-[#c56143] shadow-xl hover:shadow-2xl shadow-med-terracotta/20",
@@ -331,15 +330,16 @@ const MarketingConcierge = () => {
 };
 
 // --- Auth Form Component ---
-const AuthForm = ({ onBack, onComplete, initialMode = 'signup' }: { onBack: () => void, onComplete: () => void, initialMode?: 'signup' | 'login' }) => {
+const AuthForm = ({ onBack, onComplete, initialMode = 'signup' }: { onBack: () => void, onComplete: () => void, initialMode?: 'signup' | 'login' | 'host_signup' }) => {
   const [isLogin, setIsLogin] = useState(initialMode === 'login');
+  const [isHostSignup, setIsHostSignup] = useState(initialMode === 'host_signup');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   
-  const { loginHost } = useAuth();
+  const { loginHost, signupHost } = useAuth();
   const { login: guestLogin, loginWithGoogle } = useUser();
   const { addNotification } = useNotification();
 
@@ -358,10 +358,25 @@ const AuthForm = ({ onBack, onComplete, initialMode = 'signup' }: { onBack: () =
     setError(null);
 
     try {
-        // Special Case: Host Login check
-        const isHostAttempt = email.includes('admin') || email.includes('host') || email.includes('bryan');
+        if (isHostSignup) {
+            // New Host Signup Flow
+            await signupHost(email, password);
+            
+            // CRITICAL: Reset trip state to ensure Onboarding Flow triggers correctly in App.tsx
+            // This forces the App to see "Default" state on next load, enabling the wizard.
+            localStorage.removeItem('trip_initialized');
+            localStorage.removeItem('voyageur_trips');
+            localStorage.removeItem('voyageur_active_trip');
+            
+            onComplete();
+            return;
+        }
+
+        // Login Logic
+        // Special Case: Returning Host check (Simulated for Admin Demo)
+        const isHostLogin = email.includes('admin') || email.includes('host') || email.includes('bryan');
         
-        if (isHostAttempt) {
+        if (isHostLogin && isLogin) {
             const success = await loginHost(password);
             if (success) {
                 onComplete();
@@ -396,8 +411,12 @@ const AuthForm = ({ onBack, onComplete, initialMode = 'signup' }: { onBack: () =
        <div className="w-full max-w-md bg-white dark:bg-slate-900 p-12 rounded-[2.5rem] shadow-2xl border border-slate-100 dark:border-slate-800">
           <div className="text-center mb-10">
             <Logo className="w-16 h-16 mx-auto mb-6" />
-            <h2 className="text-4xl font-heading italic text-med-blue dark:text-white mb-2">{isLogin ? 'Welcome Back' : 'Join the Party'}</h2>
-            <p className="text-xs font-bold uppercase tracking-widest text-med-terracotta dark:text-[#C25E3E]">Voyageurs</p>
+            <h2 className="text-4xl font-heading italic text-med-blue dark:text-white mb-2">
+                {isHostSignup ? 'Create Event' : isLogin ? 'Welcome Back' : 'Join the Party'}
+            </h2>
+            <p className="text-xs font-bold uppercase tracking-widest text-med-terracotta dark:text-[#C25E3E]">
+                {isHostSignup ? 'Host Account' : 'Voyageurs'}
+            </p>
           </div>
 
           <div className="space-y-4 mb-8">
@@ -415,7 +434,7 @@ const AuthForm = ({ onBack, onComplete, initialMode = 'signup' }: { onBack: () =
                  </div>
              )}
              
-             {!isLogin && (
+             {(!isLogin || isHostSignup) && (
                  <div className="space-y-2 animate-in fade-in slide-in-from-top-2">
                     <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 ml-1">Full Name</label>
                     <input type="text" required value={name} onChange={e => setName(e.target.value)} className="w-full p-4 bg-slate-50 dark:bg-slate-800 rounded-xl outline-none focus:ring-1 focus:ring-med-terracotta transition-all text-med-blue dark:text-white" placeholder="Jean Dupont" />
@@ -428,7 +447,7 @@ const AuthForm = ({ onBack, onComplete, initialMode = 'signup' }: { onBack: () =
              </div>
 
              <div className="space-y-2">
-               <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 ml-1">Password / Passkey</label>
+               <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 ml-1">Password</label>
                <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className="w-full p-4 bg-slate-50 dark:bg-slate-800 rounded-xl outline-none focus:ring-1 focus:ring-med-terracotta transition-all text-med-blue dark:text-white" placeholder="••••••" />
              </div>
 
@@ -437,13 +456,20 @@ const AuthForm = ({ onBack, onComplete, initialMode = 'signup' }: { onBack: () =
                 className="w-full py-4 shadow-xl" 
                 isLoading={isLoading}
              >
-                {isLogin ? 'Enter Hub' : 'Create Account'}
+                {isHostSignup ? 'Start Planning' : isLogin ? 'Enter Hub' : 'Create Guest Account'}
              </ButtonComp>
           </form>
 
-          <p className="text-center text-xs text-slate-400 mt-8 cursor-pointer hover:text-med-blue dark:hover:text-white" onClick={() => setIsLogin(!isLogin)}>
-            {isLogin ? "Need an account? Sign Up" : "Have an account? Log In"}
-          </p>
+          {!isHostSignup && (
+              <p className="text-center text-xs text-slate-400 mt-8 cursor-pointer hover:text-med-blue dark:hover:text-white" onClick={() => setIsLogin(!isLogin)}>
+                {isLogin ? "Need an account? Sign Up" : "Have an account? Log In"}
+              </p>
+          )}
+          {isHostSignup && (
+              <p className="text-center text-xs text-slate-400 mt-8 cursor-pointer hover:text-med-blue dark:hover:text-white" onClick={() => { setIsHostSignup(false); setIsLogin(true); }}>
+                Already have a host account? Log In
+              </p>
+          )}
        </div>
     </div>
   );
@@ -471,10 +497,7 @@ const Navbar = ({ onAuth, onLogin }: { onAuth: () => void, onLogin: () => void }
       <div className="max-w-7xl mx-auto flex items-center justify-between">
         <div className="flex items-center gap-3">
             <Logo className="w-10 h-10" />
-            <div className="flex flex-col">
-              <span className="font-heading text-2xl font-bold text-med-blue dark:text-white leading-none">Voyageurs</span>
-              <span className="text-[8px] uppercase tracking-[0.3em] text-med-terracotta dark:text-[#C25E3E] font-bold">Travel Together</span>
-            </div>
+            <span className="font-heading text-2xl font-bold text-med-blue dark:text-white leading-none">Voyageurs</span>
         </div>
         
         <div className={`hidden md:flex items-center gap-8 px-8 py-3 rounded-full border transition-all duration-500 ${
@@ -502,11 +525,171 @@ const Navbar = ({ onAuth, onLogin }: { onAuth: () => void, onLogin: () => void }
   );
 };
 
+// --- Pricing Component ---
+const Pricing = ({ onAuth, onCompareFeatures }: { onAuth: () => void, onCompareFeatures: () => void }) => {
+  const plans = [
+    {
+      name: "Leisure",
+      price: "$0",
+      period: "forever",
+      description: "For casual getaways.",
+      features: ["Up to 10 Guests", "1 Active Trip", "Standard Itinerary", "Mobile App Access"],
+      cta: "Start Free",
+      action: onAuth,
+      highlight: false
+    },
+    {
+      name: "Professional",
+      price: "$10",
+      period: "per month",
+      description: "For power hosts.",
+      features: ["Up to 25 Guests", "3 Active Trips", "AI Concierge (Céleste)", "Expense Ledger", "Real-time Alerts"],
+      cta: "Start Trial",
+      action: onAuth,
+      highlight: true
+    },
+    {
+      name: "Business",
+      price: "$75",
+      period: "per month",
+      description: "For agencies & events.",
+      features: ["Unlimited Guests", "Unlimited Trips", "White-Label Portal", "Custom Domain", "Priority Support"],
+      cta: "Contact Sales",
+      action: onAuth, // In reality this might open a mailto or contact form
+      highlight: false
+    }
+  ];
+
+  return (
+    <section id="pricing" className="py-24 bg-white dark:bg-[#1e293b]">
+      <div className="container mx-auto px-4 max-w-7xl">
+        <SectionHeading 
+            badge="Membership" 
+            title="Choose your *Journey*." 
+            subtitle="Flexible plans for every type of traveler. From weekend getaways to grand celebrations."
+        />
+        
+        <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+          {plans.map((plan, i) => (
+            <div key={i} className={`relative p-8 rounded-[2.5rem] border transition-all duration-300 flex flex-col ${plan.highlight ? 'bg-[#1E4472] text-white border-[#1E4472] shadow-2xl scale-105 z-10' : 'bg-[#FDFBF7] dark:bg-slate-900 border-slate-100 dark:border-slate-800 text-slate-800 dark:text-slate-200'}`}>
+              {plan.highlight && (
+                <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-med-terracotta text-white px-4 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-lg">
+                  Most Popular
+                </div>
+              )}
+              <div className="mb-8">
+                <h3 className={`text-xl font-heading mb-2 ${plan.highlight ? 'text-white' : 'text-med-blue dark:text-white'}`}>{plan.name}</h3>
+                <div className="flex items-baseline gap-1">
+                  <span className={`text-4xl font-bold font-heading ${plan.highlight ? 'text-white' : 'text-slate-900 dark:text-white'}`}>{plan.price}</span>
+                  <span className={`text-xs uppercase tracking-wide ${plan.highlight ? 'text-blue-200' : 'text-slate-400'}`}>{plan.period}</span>
+                </div>
+                <p className={`text-sm mt-4 ${plan.highlight ? 'text-blue-100' : 'text-slate-500 dark:text-slate-400'}`}>{plan.description}</p>
+              </div>
+              
+              <ul className="space-y-4 mb-8 flex-1">
+                {plan.features.map((feat, j) => (
+                  <li key={j} className="flex items-start gap-3 text-sm">
+                    <CheckCircle size={16} className={`shrink-0 mt-0.5 ${plan.highlight ? 'text-med-terracotta' : 'text-slate-400'}`} />
+                    <span className={plan.highlight ? 'text-white/90' : 'text-slate-600 dark:text-slate-300'}>{feat}</span>
+                  </li>
+                ))}
+              </ul>
+              
+              <ButtonComp 
+                onClick={plan.action} 
+                variant={plan.highlight ? 'terracotta' : 'white'} 
+                className="w-full"
+              >
+                {plan.cta}
+              </ButtonComp>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-16 text-center">
+          <p className="text-slate-500 dark:text-slate-400 mb-4 text-sm">Not sure which plan is right for you?</p>
+          <button onClick={onCompareFeatures} className="text-med-blue dark:text-blue-400 font-bold uppercase tracking-widest text-xs border-b border-med-blue dark:border-blue-400 pb-1 hover:text-med-terracotta hover:border-med-terracotta transition-all">
+            Compare all features
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// --- Testimonial Component ---
+const Testimonial = () => (
+  <section className="py-24 bg-[#1E4472] dark:bg-[#0f172a] relative overflow-hidden">
+    <div className="container mx-auto px-4 max-w-4xl text-center relative z-10">
+      <Quote size={48} className="text-white/20 mx-auto mb-8" />
+      <p className="text-2xl md:text-4xl font-heading text-white font-light leading-relaxed mb-8">
+        "Voyageurs transformed our wedding logistics. Instead of a chaotic WhatsApp group, our guests had a beautiful digital itinerary. It felt like we hired a private concierge."
+      </p>
+      <div className="flex items-center justify-center gap-4">
+        <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?q=80&w=150&auto=format&fit=crop" className="w-12 h-12 rounded-full border-2 border-white/20 object-cover" alt="Sarah J." />
+        <div className="text-left">
+          <p className="text-white font-bold text-sm uppercase tracking-wider">Sarah Jenkins</p>
+          <p className="text-white/50 text-xs">Wedding in Provence • 85 Guests</p>
+        </div>
+      </div>
+    </div>
+  </section>
+);
+
+// --- Footer Component ---
+const Footer = ({ onAuth, onHost, onPrivacy, onTerms, onAbout }: any) => (
+  <footer className="bg-[#F5F2EB] dark:bg-slate-950 pt-20 pb-10 border-t border-slate-200 dark:border-slate-800 font-body">
+    <div className="container mx-auto px-4 max-w-7xl">
+      <div className="grid md:grid-cols-4 gap-12 mb-16">
+        <div className="col-span-1 md:col-span-2">
+          <div className="flex items-center gap-3 mb-6">
+            <Logo className="w-8 h-8" />
+            <span className="font-heading text-xl font-bold text-med-blue dark:text-white">Voyageurs</span>
+          </div>
+          <p className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed max-w-sm mb-8">
+            The operating system for group travel. We help hosts orchestrate unforgettable experiences through seamless technology.
+          </p>
+          <div className="flex gap-4">
+            <a href="#" className="w-10 h-10 rounded-full bg-white dark:bg-slate-900 flex items-center justify-center text-slate-400 hover:text-med-blue dark:hover:text-white transition-colors border border-slate-200 dark:border-slate-800"><Instagram size={18} /></a>
+            <a href="#" className="w-10 h-10 rounded-full bg-white dark:bg-slate-900 flex items-center justify-center text-slate-400 hover:text-med-blue dark:hover:text-white transition-colors border border-slate-200 dark:border-slate-800"><Twitter size={18} /></a>
+            <a href="#" className="w-10 h-10 rounded-full bg-white dark:bg-slate-900 flex items-center justify-center text-slate-400 hover:text-med-blue dark:hover:text-white transition-colors border border-slate-200 dark:border-slate-800"><Facebook size={18} /></a>
+          </div>
+        </div>
+        
+        <div>
+          <h4 className="font-bold text-med-blue dark:text-white uppercase tracking-widest text-xs mb-6">Product</h4>
+          <ul className="space-y-4 text-sm text-slate-500 dark:text-slate-400">
+            <li><a href="#features" className="hover:text-med-terracotta transition-colors">Features</a></li>
+            <li><a href="#pricing" className="hover:text-med-terracotta transition-colors">Pricing</a></li>
+            <li><button onClick={onAuth} className="hover:text-med-terracotta transition-colors">Login</button></li>
+            <li><button onClick={onHost} className="hover:text-med-terracotta transition-colors flex items-center gap-2"><Lock size={12} /> Host Admin</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 className="font-bold text-med-blue dark:text-white uppercase tracking-widest text-xs mb-6">Company</h4>
+          <ul className="space-y-4 text-sm text-slate-500 dark:text-slate-400">
+            <li><button onClick={onAbout} className="hover:text-med-terracotta transition-colors">About Us</button></li>
+            <li><button onClick={onPrivacy} className="hover:text-med-terracotta transition-colors">Privacy Policy</button></li>
+            <li><button onClick={onTerms} className="hover:text-med-terracotta transition-colors">Terms of Service</button></li>
+            <li><a href="mailto:support@voyageurs.app" className="hover:text-med-terracotta transition-colors">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+      
+      <div className="border-t border-slate-200 dark:border-slate-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-400">
+        <p>© 2026 Candor Digital Group, LLC. All rights reserved.</p>
+        <p>Made with <Heart size={10} className="inline text-red-500 mx-1" /> in Chicago.</p>
+      </div>
+    </div>
+  </footer>
+);
+
 // --- Main Export ---
 
 export const MarketingPage = ({ onHostLogin, onPrivacyClick, onTermsClick }: any) => {
   const [view, setView] = useState<'landing' | 'auth'>('landing');
-  const [authMode, setAuthMode] = useState<'signup' | 'login'>('signup');
+  const [authMode, setAuthMode] = useState<'signup' | 'login' | 'host_signup'>('signup');
   const [showPrivacy, setShowPrivacy] = useState(false);
   const [showTerms, setShowTerms] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
@@ -517,7 +700,7 @@ export const MarketingPage = ({ onHostLogin, onPrivacyClick, onTermsClick }: any
     document.title = "Voyageurs... for Better Group Travel";
   }, []);
 
-  const handleAuth = (mode: 'signup' | 'login' = 'signup') => {
+  const handleAuth = (mode: 'signup' | 'login' | 'host_signup' = 'signup') => {
       setAuthMode(mode);
       setView('auth');
   };
@@ -529,8 +712,7 @@ export const MarketingPage = ({ onHostLogin, onPrivacyClick, onTermsClick }: any
             <AuthForm 
                 onBack={() => setView('landing')} 
                 onComplete={() => {
-                    // Force state sync by not doing a full hard reload if possible, 
-                    // or let UserContext handle the redirect.
+                    // Force state sync by reload to ensure app context re-initializes cleanly
                     window.location.href = '/'; 
                 }} 
                 initialMode={authMode} 
@@ -543,7 +725,7 @@ export const MarketingPage = ({ onHostLogin, onPrivacyClick, onTermsClick }: any
     <div className="font-body bg-[#F5F2EB] dark:bg-[#0f172a] text-slate-800 dark:text-slate-200 selection:bg-med-terracotta selection:text-white transition-colors duration-300 relative">
       <Styles />
       <Navbar 
-        onAuth={() => handleAuth('signup')} 
+        onAuth={() => handleAuth('host_signup')} 
         onLogin={() => handleAuth('login')}
       />
       
@@ -566,7 +748,7 @@ export const MarketingPage = ({ onHostLogin, onPrivacyClick, onTermsClick }: any
                         The seamless way to coordinate your group getaway. Voyageurs replaces the chaos planning a large event so you can get back to what you love: exploring the world together.
                     </p>
                     <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-                        <ButtonComp onClick={() => handleAuth('signup')} icon={ArrowRight}>Start Planning</ButtonComp>
+                        <ButtonComp onClick={() => handleAuth('host_signup')} icon={ArrowRight}>Start Planning</ButtonComp>
                     </div>
                 </div>
 
@@ -696,7 +878,7 @@ export const MarketingPage = ({ onHostLogin, onPrivacyClick, onTermsClick }: any
 
       {/* 5. Pricing Section */}
       <Pricing 
-        onAuth={() => handleAuth('signup')} 
+        onAuth={() => handleAuth('host_signup')} 
         onCompareFeatures={() => setShowFeatures(true)}
       />
 
@@ -722,205 +904,3 @@ export const MarketingPage = ({ onHostLogin, onPrivacyClick, onTermsClick }: any
     </div>
   );
 };
-
-// --- Sub-components for better organization ---
-
-const Pricing = ({ onAuth, onCompareFeatures }: { onAuth: () => void, onCompareFeatures: () => void }) => {
-    const [billing, setBilling] = useState<'monthly' | 'annually'>('monthly');
-    const [selectedPlan, setSelectedPlan] = useState<'leisure' | 'professional' | 'business'>('professional');
-
-    return (
-        <section id="pricing" className="py-24 bg-white dark:bg-[#0f172a]">
-            <div className="container mx-auto px-4 max-w-7xl">
-                <SectionHeading badge="Membership" title="Simply *Affordable*." align="center" />
-                
-                <div className="flex justify-center mb-16">
-                    <div className="bg-[#F5F2EB] dark:bg-slate-800 p-1 rounded-full flex gap-1 shadow-inner border border-slate-100 dark:border-slate-700">
-                        <button onClick={() => setBilling('monthly')} className={`px-6 py-2 rounded-full text-xs font-bold uppercase tracking-widest transition-all ${billing === 'monthly' ? 'bg-white dark:bg-slate-700 shadow-sm text-med-blue dark:text-white ring-1 ring-black/5' : 'text-slate-400 hover:text-slate-500 dark:hover:text-slate-300'}`}>Monthly</button>
-                        <button onClick={() => setBilling('annually')} className={`px-6 py-2 rounded-full text-xs font-bold uppercase tracking-widest transition-all ${billing === 'annually' ? 'bg-med-blue dark:bg-blue-600 shadow-sm text-white' : 'text-slate-400 hover:text-slate-500 dark:hover:text-slate-300'}`}>Annually <span className="text-med-terracotta dark:text-[#C25E3E] text-[8px] ml-1 font-extrabold">SAVE</span></button>
-                    </div>
-                </div>
-
-                <div className="grid md:grid-cols-3 gap-4 lg:gap-8 max-w-7xl mx-auto items-center mb-12">
-                    {/* Explorer / Leisure */}
-                    <div 
-                        onClick={() => setSelectedPlan('leisure')}
-                        className={`bg-white dark:bg-slate-800 p-8 rounded-[2.5rem] border transition-all duration-500 cursor-pointer relative group ${
-                            selectedPlan === 'leisure' 
-                            ? 'border-med-terracotta dark:border-[#C25E3E] shadow-2xl scale-105 z-10 md:-translate-y-4 ring-1 ring-med-terracotta/20' 
-                            : 'border-slate-100 dark:border-gray-700 hover:border-med-terracotta/50 dark:hover:border-[#C25E3E]/50 hover:shadow-xl opacity-80 hover:opacity-100 hover:scale-[1.02]'
-                        }`}
-                    >
-                        <h3 className="font-heading text-2xl italic text-med-blue dark:text-white">The Explorer</h3>
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-med-terracotta dark:text-[#C25E3E] mb-6">Leisure</p>
-                        <div className="text-4xl font-heading mb-6 dark:text-white">$0</div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 mb-8 h-8">Collaborative tools for friends, families, and casual groups.</p>
-                        <div className="space-y-3 mb-8">
-                            {['1 Trip • Up to 10 Guests', 'Visual Drag-and-Drop Itinerary', 'Céleste AI Concierge', 'Smart Budget Estimator', 'Mobile App', 'Group Chat & Polling Suite'].map(f => (
-                                <div key={f} className="flex gap-3 text-xs text-slate-600 dark:text-slate-300"><Check size={14} className="text-med-blue dark:text-blue-400 shrink-0" /> {f}</div>
-                            ))}
-                        </div>
-                        <div className="pt-4">
-                            <ButtonComp variant={selectedPlan === 'leisure' ? "primary" : "secondary"} onClick={onAuth} fullWidth size="sm">Start Planning</ButtonComp>
-                        </div>
-                    </div>
-
-                    {/* Connoisseur / Professional */}
-                    <div 
-                        onClick={() => setSelectedPlan('professional')}
-                        className={`bg-white dark:bg-slate-800 p-8 rounded-[2.5rem] border transition-all duration-500 cursor-pointer relative group ${
-                            selectedPlan === 'professional' 
-                            ? 'border-med-terracotta dark:border-[#C25E3E] shadow-2xl scale-105 z-10 md:-translate-y-4 ring-1 ring-med-terracotta/20' 
-                            : 'border-slate-100 dark:border-gray-700 hover:border-med-terracotta/50 dark:hover:border-[#C25E3E]/50 hover:shadow-xl opacity-80 hover:opacity-100 hover:scale-[1.02]'
-                        }`}
-                    >
-                        <div className={`absolute -top-3 right-8 bg-med-terracotta dark:bg-[#C25E3E] text-white px-4 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-md transition-opacity duration-300 ${selectedPlan === 'professional' ? 'opacity-100' : 'opacity-0'}`}>Best Value</div>
-                        <h3 className="font-heading text-3xl italic text-med-blue dark:text-white">The Connoisseur</h3>
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-med-terracotta dark:text-[#C25E3E] mb-6">Professional</p>
-                        <div className="text-5xl font-heading mb-2 dark:text-white">
-                            {billing === 'monthly' ? '$10' : '$99'}
-                            <span className="text-lg text-slate-400">{billing === 'monthly' ? '/MO' : '/YR'}</span>
-                        </div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 mb-8 h-8">Advanced automation for power planners and solo creators.</p>
-                        <div className="space-y-4 mb-10">
-                            {['3 Simultaneous Trips • Up to 25 Guests', 'Everything in Leisure', 'Receipt Scanning & Expense Reconciliation', 'Offline Map & Itinerary Access', 'Céleste AI Concierge with Matchmaker', 'Track Guest Flight & Train Arrivals'].map(f => (
-                                <div key={f} className="flex gap-3 text-xs font-medium text-slate-700 dark:text-slate-300"><Check size={14} className="text-med-terracotta dark:text-[#C25E3E] shrink-0" /> {f}</div>
-                            ))}
-                        </div>
-                        <ButtonComp variant={selectedPlan === 'professional' ? "primary" : "secondary"} onClick={onAuth} fullWidth>Start Planning</ButtonComp>
-                    </div>
-
-                    {/* Artisan / Business */}
-                    <div 
-                        onClick={() => setSelectedPlan('business')}
-                        className={`bg-white dark:bg-slate-800 p-8 rounded-[2.5rem] border transition-all duration-500 cursor-pointer relative group ${
-                            selectedPlan === 'business' 
-                            ? 'border-med-terracotta dark:border-[#C25E3E] shadow-2xl scale-105 z-10 md:-translate-y-4 ring-1 ring-med-terracotta/20' 
-                            : 'border-slate-100 dark:border-gray-700 hover:border-med-terracotta/50 dark:hover:border-[#C25E3E]/50 hover:shadow-xl opacity-80 hover:opacity-100 hover:scale-[1.02]'
-                        }`}
-                    >
-                        <h3 className="font-heading text-2xl italic text-med-blue dark:text-white">The Artisan</h3>
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-med-terracotta dark:text-[#C25E3E] mb-6">Business</p>
-                        <div className="text-4xl font-heading mb-6 dark:text-white">
-                            {billing === 'monthly' ? '$75' : '$699'}
-                            <span className="text-lg text-slate-400">{billing === 'monthly' ? '/MO' : '/YR'}</span>
-                        </div>
-                        
-                        <p className="text-[10px] text-slate-400 mb-6 h-6">Scalable tools for travel agencies, retreat leaders, and brands.</p>
-                        <div className="space-y-3 mb-8">
-                            {['Unlimited Trips • Up to 100 Guests', 'Everything in Professional', 'White-Label Client Portal', 'Custom Branded Proposals', 'Team Collaboration & Roles', 'Broadcast Messaging'].map(f => (
-                                <div key={f} className="flex gap-3 text-xs text-slate-600 dark:text-slate-400"><Check size={14} className="text-slate-400 shrink-0" /> {f}</div>
-                            ))}
-                        </div>
-                        <div className="pt-4">
-                            <ButtonComp variant={selectedPlan === 'business' ? "primary" : "secondary"} onClick={onAuth} fullWidth size="sm">Contact Sales</ButtonComp>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="text-center">
-                    <button onClick={onCompareFeatures} className="text-xs font-bold uppercase tracking-widest text-slate-400 hover:text-med-terracotta transition-colors border-b border-transparent hover:border-med-terracotta pb-0.5">
-                        View Full Feature Breakdown
-                    </button>
-                </div>
-            </div>
-        </section>
-    );
-};
-
-const Testimonial = () => {
-    const testimonial = {
-        quote: "Voyageurs transformed how our group travels. The AI concierge and instant expense splitting removed all the friction, leaving us with only the joy of the journey.",
-        author: "Alex Baxter",
-        initials: "AB"
-    };
-
-    return (
-        <section className="py-40 relative text-center overflow-hidden bg-[#F5F2EB] dark:bg-slate-950 min-h-[60vh] flex items-center">
-            <div 
-                className="absolute inset-0 z-0 bg-cover bg-center opacity-10 dark:opacity-80 mix-blend-multiply dark:mix-blend-overlay transition-opacity duration-700"
-                style={{ backgroundImage: `url('https://images.unsplash.com/photo-1581653457757-76313ebe5dfe?q=80&w=1170&auto=format&fit=crop')` }}
-            />
-            
-            <div className="container mx-auto px-4 max-w-5xl relative z-10">
-                <div className="flex flex-col items-center max-w-4xl mx-auto">
-                    <blockquote className="text-4xl md:text-6xl font-heading font-light italic text-med-blue dark:text-white leading-[1.1] mb-12 drop-shadow-sm">
-                        "{testimonial.quote}"
-                    </blockquote>
-                    <div className="flex items-center justify-center gap-6">
-                        <div className="w-16 h-16 bg-med-blue dark:bg-blue-600 rounded-full text-white flex items-center justify-center text-lg font-bold font-heading shadow-xl ring-4 ring-white/10">
-                            {testimonial.initials}
-                        </div>
-                        <div className="text-left">
-                            <div className="text-sm font-bold uppercase tracking-[0.2em] text-med-blue dark:text-blue-200">
-                                {testimonial.author}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-    );
-};
-
-const Footer = ({ onAuth, onHost, onPrivacy, onTerms, onAbout }: any) => (
-    <footer className="bg-[#0f172a] text-white py-24 border-t border-white/5">
-        <div className="container mx-auto px-4 max-w-7xl">
-            <div className="grid md:grid-cols-5 gap-12 mb-20">
-                <div className="col-span-1 md:col-span-2">
-                    <div className="flex items-center gap-3 mb-6">
-                        <Logo className="w-8 h-8" />
-                        <div className="flex flex-col">
-                            <span className="font-heading text-2xl italic">Voyageurs</span>
-                            <span className="text-[8px] uppercase tracking-[0.3em] text-med-terracotta dark:text-[#C25E3E] font-bold">Travel Together</span>
-                        </div>
-                    </div>
-                    <p className="text-slate-400 text-sm max-w-sm leading-relaxed mb-8">
-                        The modern standard for group travel coordination. Built for those who seek to explore the world together, without the chaos.
-                    </p>
-                    <div className="flex gap-4">
-                        {[Instagram, Twitter, Facebook].map((Icon, i) => (
-                            <div key={i} className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center hover:bg-med-terracotta transition-colors cursor-pointer text-white/60 hover:text-white">
-                                <Icon size={14} />
-                            </div>
-                        ))}
-                    </div>
-                </div>
-                
-                <div>
-                    <h4 className="text-[10px] font-bold uppercase tracking-widest text-med-terracotta dark:text-[#C25E3E] mb-6">Product</h4>
-                    <ul className="space-y-4 text-xs text-slate-400">
-                        <li><a href="#features" className="hover:text-white transition-colors">Features</a></li>
-                        <li><a href="#pricing" className="hover:text-white transition-colors">Pricing</a></li>
-                        <li><a href="#" className="hover:text-white transition-colors">Testimonials</a></li>
-                        {/* Removed Install App Link */}
-                    </ul>
-                </div>
-
-                <div>
-                    <h4 className="text-[10px] font-bold uppercase tracking-widest text-med-terracotta dark:text-[#C25E3E] mb-6">Company</h4>
-                    <ul className="space-y-4 text-xs text-slate-400">
-                        <li><button onClick={onAbout} className="hover:text-white transition-colors">About Us</button></li>
-                    </ul>
-                </div>
-
-                <div>
-                    <h4 className="text-[10px] font-bold uppercase tracking-widest text-med-terracotta dark:text-[#C25E3E] mb-6">Login</h4>
-                    <ul className="space-y-4 text-xs text-slate-400">
-                        <li><button onClick={onAuth} className="hover:text-white transition-colors">Guest</button></li>
-                        <li><button onClick={onHost} className="hover:text-white transition-colors">Host</button></li>
-                    </ul>
-                </div>
-            </div>
-            
-            <div className="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center text-[10px] text-slate-600 uppercase tracking-widest font-bold">
-                <div className="flex gap-6">
-                    <button onClick={onPrivacy} className="hover:text-white transition-colors">Privacy Policy</button>
-                    <button onClick={onTerms} className="hover:text-white transition-colors">Terms of Service</button>
-                </div>
-                <div className="mt-4 md:mt-0">© 2026 Candor Digital Group. All rights reserved.</div>
-                <div className="mt-4 md:mt-0 flex items-center gap-1">Designed with <Heart size={10} className="text-red-500 fill-red-500" /> in Chicago</div>
-            </div>
-        </div>
-    </footer>
-);
