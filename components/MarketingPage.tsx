@@ -159,7 +159,7 @@ const ButtonComp = ({
   className = '', 
   onClick, 
   icon: Icon, 
-  disabled = false,
+  disabled = false, 
   size = 'md',
   isLoading = false
 }: any) => {
@@ -362,8 +362,20 @@ const AuthForm = ({ onBack, onComplete, initialMode = 'signup' }: { onBack: () =
             // New Host Signup Flow
             await signupHost(email, password);
             
-            // CRITICAL: Reset trip state to ensure Onboarding Flow triggers correctly in App.tsx
-            // This forces the App to see "Default" state on next load, enabling the wizard.
+            // IMPORTANT: Create the Host's User Profile in UserContext too
+            // This ensures name/email persist into the Onboarding Flow (which uses UserContext)
+            guestLogin(
+                name || email.split('@')[0], 
+                email, 
+                1, 
+                'Confirmed', 
+                '', 
+                '', 
+                {}, 
+                { shareSocial: true, sharePhone: true, shareInterests: true, publicRegistry: true }
+            );
+
+            // Reset trip state to ensure Onboarding Flow triggers correctly in App.tsx
             localStorage.removeItem('trip_initialized');
             localStorage.removeItem('voyageur_trips');
             localStorage.removeItem('voyageur_active_trip');
@@ -529,30 +541,30 @@ const Navbar = ({ onAuth, onLogin }: { onAuth: () => void, onLogin: () => void }
 const Pricing = ({ onAuth, onCompareFeatures }: { onAuth: () => void, onCompareFeatures: () => void }) => {
   const plans = [
     {
-      name: "Leisure",
+      name: "Explorer",
       price: "$0",
       period: "forever",
-      description: "For casual getaways.",
+      description: "Essential coordination tools for intimate gatherings and family escapes.",
       features: ["Up to 10 Guests", "1 Active Trip", "Standard Itinerary", "Mobile App Access"],
       cta: "Start Free",
       action: onAuth,
       highlight: false
     },
     {
-      name: "Professional",
+      name: "Connoisseur",
       price: "$10",
       period: "per month",
-      description: "For power hosts.",
+      description: "Advanced logistics and AI assistance for the host who demands perfection.",
       features: ["Up to 25 Guests", "3 Active Trips", "AI Concierge (Céleste)", "Expense Ledger", "Real-time Alerts"],
       cta: "Start Trial",
       action: onAuth,
       highlight: true
     },
     {
-      name: "Business",
+      name: "Artisan",
       price: "$75",
       period: "per month",
-      description: "For agencies & events.",
+      description: "White-glove features and brand control for professional retreat leaders.",
       features: ["Unlimited Guests", "Unlimited Trips", "White-Label Portal", "Custom Domain", "Priority Support"],
       cta: "Contact Sales",
       action: onAuth, // In reality this might open a mailto or contact form
@@ -565,7 +577,7 @@ const Pricing = ({ onAuth, onCompareFeatures }: { onAuth: () => void, onCompareF
       <div className="container mx-auto px-4 max-w-7xl">
         <SectionHeading 
             badge="Membership" 
-            title="Choose your *Journey*." 
+            title="Simply *Affordable.*" 
             subtitle="Flexible plans for every type of traveler. From weekend getaways to grand celebrations."
         />
         
@@ -647,7 +659,7 @@ const Footer = ({ onAuth, onHost, onPrivacy, onTerms, onAbout }: any) => (
             <span className="font-heading text-xl font-bold text-med-blue dark:text-white">Voyageurs</span>
           </div>
           <p className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed max-w-sm mb-8">
-            The operating system for group travel. We help hosts orchestrate unforgettable experiences through seamless technology.
+            The art of shared discovery. We replace the friction of coordination with elegance, so you can focus on what matters: the destination and the company you keep.
           </p>
           <div className="flex gap-4">
             <a href="#" className="w-10 h-10 rounded-full bg-white dark:bg-slate-900 flex items-center justify-center text-slate-400 hover:text-med-blue dark:hover:text-white transition-colors border border-slate-200 dark:border-slate-800"><Instagram size={18} /></a>
@@ -745,7 +757,7 @@ export const MarketingPage = ({ onHostLogin, onPrivacyClick, onTermsClick }: any
                         <span className="italic text-med-terracotta dark:text-[#C25E3E]">more connecting.</span>
                     </h1>
                     <p className="text-xl text-slate-600 dark:text-slate-400 mb-10 max-w-lg mx-auto lg:mx-0 font-light leading-relaxed">
-                        The seamless way to coordinate your group getaway. Voyageurs replaces the chaos planning a large event so you can get back to what you love: exploring the world together.
+                        Orchestrate your next group odyssey without the spreadsheet fatigue. Voyageurs unifies logistics, finance, and discovery into one fluid, shared experience. You bring the people; we’ll handle the precision.
                     </p>
                     <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
                         <ButtonComp onClick={() => handleAuth('host_signup')} icon={ArrowRight}>Start Planning</ButtonComp>
@@ -784,13 +796,13 @@ export const MarketingPage = ({ onHostLogin, onPrivacyClick, onTermsClick }: any
         <div className="container mx-auto px-4 max-w-7xl text-center">
             <SectionHeading 
                 badge="The Philosophy"
-                title="Elevate the *Experience*."
-                subtitle="Hosting a destination wedding, a milestone birthday, or a corporate retreat is a massive undertaking. It typically involves managing a chaotic ecosystem of disparate tools—email chains, spreadsheet trackers, chat apps, and payment platforms. Voyageurs eliminates this friction by unifying every aspect of the journey. We provide a single, immersive environment that empowers hosts to orchestrate the perfect event, giving guests a polished, branded digital experience that begins the moment they receive their invite."
+                title="Elevate the *Experience.*"
+                subtitle="Great journeys shouldn't require a project manager. We believe the magic of travel lies in the moment, not the management. By replacing fragmented chat threads and email chains with a single, elegant sanctuary for your plans, we make the logistics invisible—so the memories can take center stage."
             />
         </div>
       </section>
 
-      {/* 3. Target Audience Section (Moved Up) */}
+      {/* 3. Target Audience Section */}
       <section className="py-32 bg-[#1E4472] dark:bg-[#0f172a] relative overflow-hidden">
         <div className="container mx-auto px-4 max-w-7xl relative z-10">
             <div className="flex flex-col lg:flex-row items-center gap-16">
@@ -801,11 +813,15 @@ export const MarketingPage = ({ onHostLogin, onPrivacyClick, onTermsClick }: any
                     </div>
                     <h2 className="text-6xl font-heading font-light mb-8"><span className="italic text-med-terracotta dark:text-[#C25E3E]">Your Best</span> Friends, Family, <br/>Colleagues.</h2>
                     
+                    <p className="text-white/80 text-lg font-light leading-relaxed mb-12 max-w-xl">
+                        Whether it’s a milestone celebration in Provence, an executive retreat in the Alps, or a reunion years in the making—Voyageurs is built for those who understand that a destination is only as good as the company you keep.
+                    </p>
+
                     <div className="space-y-8 mt-12">
                         {[
-                            { icon: PartyPopper, title: "Group Celebrations", desc: "Milestone birthdays, bachelor parties, and family reunions." },
-                            { icon: Briefcase, title: "Retreats", desc: "Executive workshops and team-building off-sites." },
-                            { icon: GraduationCap, title: "Intellectual Journeys", desc: "Architecture tours and culinary explorations." }
+                            { icon: PartyPopper, title: "Group Celebrations", desc: "For the moments that happen once in a lifetime." },
+                            { icon: Briefcase, title: "Retreats", desc: "Where focus meets inspiration, seamlessly organized." },
+                            { icon: GraduationCap, title: "Intellectual Journeys", desc: "Curated discovery for the curious collective." }
                         ].map((item, i) => (
                             <div key={i} className="flex gap-6">
                                 <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center shrink-0 text-med-terracotta dark:text-[#C25E3E] border border-white/10">
@@ -838,21 +854,21 @@ export const MarketingPage = ({ onHostLogin, onPrivacyClick, onTermsClick }: any
         </div>
       </section>
 
-      {/* 4. Features Section (Moved Down) */}
+      {/* 4. Features Section */}
       <section id="features" className="py-24 bg-[#F5F2EB] dark:bg-slate-950 relative overflow-hidden">
         <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-med-terracotta/20 to-transparent"></div>
         
         <div className="container mx-auto px-4 max-w-7xl relative z-10">
-            <SectionHeading badge="The Ecosystem" title="Elegantly *Powerful*." />
+            <SectionHeading badge="The Ecosystem" title="Elegantly *Powerful.*" />
             
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
                 {[
-                    { icon: Smartphone, title: "Your Trip, Your Device", desc: "Access Voyageurs from any device. Open the map, chat with the group, and check the itinerary simultaneously in a sleek, card-based interface." },
-                    { icon: Compass, title: "Plan Before You Book", desc: "Unsure about the cost? Use our Trip Planner and Budget Estimator to build your itinerary. See the total estimated cost per person before you commit." },
-                    { icon: Bot, title: "Meet Céleste, Your AI", desc: "Your personal AI concierge. Ask questions like \"Where is dinner?\" or \"Is this venue accessible?\" Céleste understands the specific context of your event." },
-                    { icon: DollarSign, title: "Frictionless Finance", desc: "Eliminate the friction of shared costs. Scan receipts instantly, split bills among specific guests, and track settlements in real-time." },
-                    { icon: Binoculars, title: "Curated Discovery", desc: "Curated local discovery. Move beyond generic reviews with a dedicated guide featuring the Host's hand-picked recommendations and hidden gems." },
-                    { icon: Users, title: "Guest Matchmaker", desc: "Intelligent guest matching. Céleste suggests connections based on shared interests, helping your guests find their tribe before they arrive." }
+                    { icon: Smartphone, title: "Your Trip, Your Device", desc: "A pocket-sized command center. Maps, chats, and tickets live in harmony, accessible instantly by every guest." },
+                    { icon: Compass, title: "Plan Before You Book", desc: "Dream with precision. Build your itinerary visually and watch the per-person budget adjust in real-time." },
+                    { icon: Bot, title: "Meet Céleste, Your AI", desc: "A concierge that knows you. Céleste understands your specific itinerary, offering context-aware guidance when you need it most." },
+                    { icon: DollarSign, title: "Frictionless Finance", desc: "Settle up, stress down. Scan receipts and split costs instantly. No awkward math at the end of dinner, just another round of wine." },
+                    { icon: Binoculars, title: "Curated Discovery", desc: "Move beyond the tourist traps. Build a guide featuring hand-picked gems and local secrets for your guests to discover." },
+                    { icon: Users, title: "Guest Matchmaker", desc: "Social alchemy. Our intelligent suggestions help your guests find their tribe based on shared interests before they even arrive." }
                 ].map((item, i) => (
                     <div key={i} className="group relative p-8 bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 transition-all duration-500 hover:shadow-2xl hover:shadow-slate-200/50 dark:hover:shadow-black/50 hover:-translate-y-2 overflow-hidden flex flex-col h-full cursor-default">
                         {/* Decorative Gradient Blob */}

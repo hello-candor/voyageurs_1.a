@@ -20,16 +20,25 @@ type PlanTier = 'leisure' | 'professional' | 'business';
 
 export const HostOnboarding: React.FC<HostOnboardingProps> = ({ onComplete }) => {
     const { updateConfig } = useAppConfig();
-    const { login: updateUserProfile } = useUser(); // Used to set host profile
+    const { user, login: updateUserProfile } = useUser(); // Used to set host profile
     
-    const [currentStep, setCurrentStep] = useState<Step>('profile');
+    // 1. Initialize State from Context
+    const initialNameParts = (user?.name || '').split(' ');
+    const initialFirstName = initialNameParts[0] || '';
+    const initialLastName = initialNameParts.slice(1).join(' ') || '';
+    const initialEmail = user?.email || '';
+
+    // If we have user data, we can skip the profile step initially
+    const startStep: Step = (initialFirstName && initialEmail) ? 'logistics' : 'profile';
+
+    const [currentStep, setCurrentStep] = useState<Step>(startStep);
     const [isLoading, setIsLoading] = useState(false);
     
     // Form State
     const [hostData, setHostData] = useState({
-        firstName: '',
-        lastName: '',
-        email: ''
+        firstName: initialFirstName,
+        lastName: initialLastName,
+        email: initialEmail
     });
 
     const [logistics, setLogistics] = useState({
@@ -55,6 +64,41 @@ export const HostOnboarding: React.FC<HostOnboardingProps> = ({ onComplete }) =>
         cvc: '',
         name: ''
     });
+
+    // 2. Reactive State Sync: Update hostData if user context loads asynchronously
+    useEffect(() => {
+        if (user && (!hostData.firstName || !hostData.email)) {
+            const parts = (user.name || '').split(' ');
+            const first = parts[0] || '';
+            const last = parts.slice(1).join(' ') || '';
+            
+            setHostData({
+                firstName: first,
+                lastName: last,
+                email: user.email || ''
+            });
+        }
+    }, [user, currentStep, hostData.firstName, hostData.email]);
+
+    // 3. Smart Defaults: Auto-fill App Name based on Host Name
+    useEffect(() => {
+        if (hostData.firstName && !identity.appName) {
+            setIdentity(prev => ({ 
+                ...prev, 
+                appName: `${hostData.firstName}'s Celebration` 
+            }));
+        }
+    }, [hostData.firstName]); 
+
+    // 4. Smart Defaults: Sync Payment Name with Host Name
+    useEffect(() => {
+        if (currentStep === 'payment' && !payment.name) {
+            setPayment(prev => ({ 
+                ...prev, 
+                name: `${hostData.firstName} ${hostData.lastName}`.trim() 
+            }));
+        }
+    }, [currentStep, hostData]);
 
     const steps: { id: Step; label: string; icon: any }[] = [
         { id: 'profile', label: 'Host', icon: User },
@@ -98,26 +142,38 @@ export const HostOnboarding: React.FC<HostOnboardingProps> = ({ onComplete }) =>
     };
 
     const handleSubmit = async () => {
+        if (isLoading) return;
         setIsLoading(true);
         
-        // 1. Update Host Profile in Context
-        const fullName = `${hostData.firstName} ${hostData.lastName}`;
-        updateUserProfile(fullName, hostData.email, 1, 'Confirmed', '', '', {}, { shareSocial: true, sharePhone: true, shareInterests: true, publicRegistry: true });
+        try {
+            // 1. Update Host Profile in Context
+            const fullName = `${hostData.firstName} ${hostData.lastName}`;
+            updateUserProfile(fullName, hostData.email, 1, 'Confirmed', '', '', {}, { shareSocial: true, sharePhone: true, shareInterests: true, publicRegistry: true });
 
-        // 2. Simulate processing time for "Building App..." effect
-        setTimeout(async () => {
-            await updateConfig({
+            // 2. Simulate processing time
+            await new Promise(resolve => setTimeout(resolve, 2000));
+
+            // 3. Update App Configuration (Race against timeout to prevent hanging)
+            const configUpdate = updateConfig({
                 appName: identity.appName || `${hostData.firstName}'s Trip`,
                 destination: identity.destination || 'Montpellier',
                 occasion: identity.occasion,
                 welcomeMessage: identity.welcomeMessage,
                 heroImage: identity.heroImage,
-                enableAI: selectedPlan !== 'leisure', // AI only on paid plans example
+                enableAI: selectedPlan !== 'leisure', 
                 modules: DEFAULT_CONFIG.modules 
             });
+            
+            // Allow max 5 seconds for cloud sync, then proceed regardless
+            const timeout = new Promise(resolve => setTimeout(resolve, 5000));
+            await Promise.race([configUpdate, timeout]);
+
+        } catch (error) {
+            console.error("Onboarding setup error", error);
+        } finally {
             setIsLoading(false);
             onComplete();
-        }, 2500);
+        }
     };
 
     return (
@@ -449,6 +505,7 @@ export const HostOnboarding: React.FC<HostOnboardingProps> = ({ onComplete }) =>
                          <Button 
                             variant="ghost" 
                             onClick={handleSubmit} 
+                            disabled={isLoading}
                             className="text-gray-400 hover:text-med-blue dark:text-gray-500 dark:hover:text-white"
                         >
                             Skip for now
