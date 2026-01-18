@@ -452,3 +452,33 @@ export const ExpenseTracker: React.FC = () => {
                                                         <div className="text-right">
                                                             <p className="text-[10px] font-bold uppercase text-gray-400 mb-1">
                                                                 {iPaid ? "Others Owe You" : iOwe ? "Your share" : "Group Total"}
+                                                            </p>
+                                                            <p className="text-2xl font-serif font-bold text-med-blue dark:text-white">
+                                                                ${(iPaid ? (exp.amount - sharePerPerson) : iOwe ? sharePerPerson : exp.amount).toLocaleString()}
+                                                            </p>
+
+                                                            {iPaid && !isResolved && (
+                                                                <Button
+                                                                    variant="ghost"
+                                                                    size="sm"
+                                                                    className="mt-4"
+                                                                    onClick={() => resolveSharedExpense(exp.id)}
+                                                                >
+                                                                    Mark Resolved
+                                                                </Button>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })
+                                    )}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};

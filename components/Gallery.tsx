@@ -330,6 +330,7 @@ export const Gallery: React.FC = () => {
                     onClick={() => setSelectedIndex(null)} 
                     variant="ghost" 
                     size="icon" 
+                    aria-label="Close gallery"
                     className="text-white hover:bg-white/10"
                 >
                     <X size={24} />
@@ -341,6 +342,7 @@ export const Gallery: React.FC = () => {
                     onClick={handlePrev} 
                     variant="ghost" 
                     size="icon" 
+                    aria-label="Previous image"
                     className="text-white hover:bg-white/10"
                 >
                     <ChevronLeft size={24} />
@@ -352,6 +354,7 @@ export const Gallery: React.FC = () => {
                     onClick={handleNext} 
                     variant="ghost" 
                     size="icon" 
+                    aria-label="Next image"
                     className="text-white hover:bg-white/10"
                 >
                     <ChevronRight size={24} />

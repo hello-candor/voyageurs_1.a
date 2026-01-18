@@ -298,10 +298,11 @@ export const OnboardingFlow: React.FC = () => {
 
             <div className="space-y-4">
                 <div className="space-y-2 group">
-                    <label className="text-[9px] font-bold uppercase tracking-[0.2em] text-gray-400 flex items-center gap-2 group-focus-within:text-med-blue transition-colors">
+                    <label htmlFor="onboarding-name" className="text-[9px] font-bold uppercase tracking-[0.2em] text-gray-400 flex items-center gap-2 group-focus-within:text-med-blue transition-colors">
                         <User size={12} /> Full Name
                     </label>
                     <input 
+                        id="onboarding-name"
                         type="text" 
                         value={identity.name} 
                         onChange={(e) => setIdentity({ ...identity, name: e.target.value })} 
@@ -312,10 +313,11 @@ export const OnboardingFlow: React.FC = () => {
                 </div>
 
                 <div className="space-y-2 group">
-                    <label className="text-[9px] font-bold uppercase tracking-[0.2em] text-gray-400 flex items-center gap-2 group-focus-within:text-med-blue transition-colors">
+                    <label htmlFor="onboarding-email" className="text-[9px] font-bold uppercase tracking-[0.2em] text-gray-400 flex items-center gap-2 group-focus-within:text-med-blue transition-colors">
                         <Mail size={12} /> Email Address
                     </label>
                     <input 
+                        id="onboarding-email"
                         type="email" 
                         value={identity.email} 
                         onChange={(e) => setIdentity({ ...identity, email: e.target.value })} 

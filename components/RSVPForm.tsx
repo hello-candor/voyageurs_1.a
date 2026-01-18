@@ -121,11 +121,12 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ onSuccess }) => {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1">
-            <label className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.2em] text-gray-400 ml-1">
+            <label htmlFor="party-size" className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.2em] text-gray-400 ml-1">
                 <Users size={10} className="text-med-terracotta" /> Total Party Size
             </label>
             <div className="relative group">
                <input
+                  id="party-size"
                   required
                   type="number"
                   min="1"
@@ -148,10 +149,11 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ onSuccess }) => {
           </div>
 
           <div className="space-y-1">
-            <label className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.2em] text-gray-400 ml-1">
+            <label htmlFor="dietary-notes" className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.2em] text-gray-400 ml-1">
                 <Utensils size={10} className="text-med-terracotta" /> Culinary Notes
             </label>
             <textarea
+                id="dietary-notes"
                 name="dietary"
                 rows={1}
                 value={formData.dietary}
@@ -162,10 +164,11 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ onSuccess }) => {
           </div>
 
           <div className="space-y-1">
-            <label className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.2em] text-gray-400 ml-1">
+            <label htmlFor="personal-note" className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.2em] text-gray-400 ml-1">
                 <MessageSquare size={10} className="text-med-terracotta" /> Personal Note
             </label>
             <textarea
+                id="personal-note"
                 name="note"
                 rows={1}
                 value={formData.note}
