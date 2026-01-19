@@ -331,6 +331,7 @@ export const Gallery: React.FC = () => {
                     variant="ghost" 
                     size="icon" 
                     className="text-white hover:bg-white/10"
+                    aria-label="Close lightbox"
                 >
                     <X size={24} />
                 </Button>
@@ -342,6 +343,7 @@ export const Gallery: React.FC = () => {
                     variant="ghost" 
                     size="icon" 
                     className="text-white hover:bg-white/10"
+                    aria-label="Previous image"
                 >
                     <ChevronLeft size={24} />
                 </Button>
@@ -353,6 +355,7 @@ export const Gallery: React.FC = () => {
                     variant="ghost" 
                     size="icon" 
                     className="text-white hover:bg-white/10"
+                    aria-label="Next image"
                 >
                     <ChevronRight size={24} />
                 </Button>
