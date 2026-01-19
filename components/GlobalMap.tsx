@@ -72,7 +72,55 @@ const MapEvents: React.FC<{ onDismiss: () => void }> = ({ onDismiss }) => {
     return null;
 };
 
+// --- Memoized Marker Component ---
+// Prevents Leaflet markers from re-rendering unless their specific state changes
+const MemoizedMarker = React.memo(({
+    item,
+    isSelected,
+    isBooked,
+    onClick,
+    createCustomIcon
+}: {
+    item: MapItem;
+    isSelected: boolean;
+    isBooked: boolean;
+    onClick: (item: MapItem) => void;
+    createCustomIcon: (item: MapItem, isSelected: boolean, isBooked: boolean) => L.DivIcon;
+}) => {
+    const icon = useMemo(() => createCustomIcon(item, isSelected, isBooked), [item.id, isSelected, isBooked, createCustomIcon]);
+
+    return (
+        <Marker
+            position={[item.lat, item.lng]}
+            icon={icon}
+            zIndexOffset={isSelected ? 1000 : item.isAgenda ? 900 : 0}
+            eventHandlers={{
+                click: (e) => {
+                    L.DomEvent.stopPropagation(e);
+                    onClick(item);
+                },
+            }}
+        />
+    );
+});
+
 export const GlobalMap: React.FC = () => {
+  // Pre-render static icon parts once per mount to avoid renderToStaticMarkup in render loop
+  // This significantly improves performance when rendering many markers
+  const heartIconHtml = useMemo(() => renderToStaticMarkup(<Heart size={10} fill="currentColor" />), []);
+  const checkIconHtml = useMemo(() => renderToStaticMarkup(<Check size={10} strokeWidth={4} />), []);
+
+  const categoryIconsHtml = useMemo<Record<string, string>>(() => ({
+      'Stay': renderToStaticMarkup(<div className="flex items-center justify-center w-full h-full text-white"><Bed size={16} strokeWidth={2.5} /></div>),
+      'Dining': renderToStaticMarkup(<div className="flex items-center justify-center w-full h-full text-white"><Utensils size={16} strokeWidth={2.5} /></div>),
+      'Vineyard': renderToStaticMarkup(<div className="flex items-center justify-center w-full h-full text-white"><Wine size={16} strokeWidth={2.5} /></div>),
+      'Nightlife': renderToStaticMarkup(<div className="flex items-center justify-center w-full h-full text-white"><Music size={16} strokeWidth={2.5} /></div>),
+      'Beach': renderToStaticMarkup(<div className="flex items-center justify-center w-full h-full text-white"><Umbrella size={16} strokeWidth={2.5} /></div>),
+      'Shopping': renderToStaticMarkup(<div className="flex items-center justify-center w-full h-full text-white"><ShoppingBag size={16} strokeWidth={2.5} /></div>),
+      'Activity': renderToStaticMarkup(<div className="flex items-center justify-center w-full h-full text-white"><Mountain size={16} strokeWidth={2.5} /></div>),
+      'Agenda': renderToStaticMarkup(<div className="flex items-center justify-center w-full h-full text-white"><Calendar size={16} strokeWidth={2.5} /></div>)
+  }), []);
+
   const [activeCategory, setActiveCategory] = useState<CategoryType>('All');
   const [selectedItem, setSelectedItem] = useState<MapItem | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -313,10 +361,9 @@ export const GlobalMap: React.FC = () => {
   // --- Custom Marker Icon Generator ---
   const createCustomIcon = useCallback((item: MapItem, isSelected: boolean, isBooked: boolean) => {
       let iconColor = 'bg-med-blue';
+      let iconHtml = categoryIconsHtml[item.category] || categoryIconsHtml['Activity'];
       
-      let IconComponent = CATEGORY_ICONS[item.category] || CATEGORY_ICONS['Activity'];
-      
-      // Base Colors
+      // Base Colors & Overrides
       if (item.category === 'Stay') iconColor = 'bg-blue-600';
       else if (item.category === 'Dining') iconColor = 'bg-med-terracotta';
       else if (item.category === 'Vineyard') iconColor = 'bg-purple-600';
@@ -324,40 +371,31 @@ export const GlobalMap: React.FC = () => {
       else if (item.category === 'Beach') iconColor = 'bg-cyan-500';
       else if (item.category === 'Shopping') iconColor = 'bg-pink-500';
       else if (item.category === 'Agenda') iconColor = 'bg-med-terracotta';
-      else iconColor = 'bg-emerald-600'; // Activity
+      else iconColor = 'bg-emerald-600';
 
-      // Specific Icon Overrides
       if (item.isConfirmedStay) {
           iconColor = 'bg-med-olive';
-          IconComponent = Bed;
+          iconHtml = categoryIconsHtml['Stay'];
       } else if (item.isAgenda) {
           iconColor = 'bg-med-terracotta';
-          IconComponent = Calendar;
+          iconHtml = categoryIconsHtml['Agenda'];
       }
-
-      // Generate HTML string for the icon using React render to string
-      const iconHtml = renderToStaticMarkup(
-          <div className="flex items-center justify-center w-full h-full text-white">
-              <IconComponent size={16} strokeWidth={2.5} />
-          </div>
-      );
 
       const animationClass = isSelected ? 'animate-subtle-pulse' : '';
       const sizeClass = isSelected ? 'w-14 h-14' : 'w-9 h-9';
-      const zIndex = isSelected ? 'z-[1000]' : item.isAgenda ? 'z-[900]' : 'z-[100]';
       const border = isSelected ? 'border-4 border-white dark:border-gray-800' : 'border-2 border-white dark:border-gray-800';
       const shadow = isSelected ? 'shadow-2xl' : 'shadow-lg';
 
-      // Badges
+      // Badges - use pre-rendered HTML
       let badges = '';
       if (item.isFavorite) {
-          badges += `<div class="absolute -top-1 -right-1 w-4 h-4 bg-white dark:bg-gray-800 rounded-full flex items-center justify-center border border-gray-200 dark:border-gray-700 shadow-sm text-med-terracotta">${renderToStaticMarkup(<Heart size={10} fill="currentColor" />)}</div>`;
+          badges += `<div class="absolute -top-1 -right-1 w-4 h-4 bg-white dark:bg-gray-800 rounded-full flex items-center justify-center border border-gray-200 dark:border-gray-700 shadow-sm text-med-terracotta">${heartIconHtml}</div>`;
       } else if (isBooked) {
-          badges += `<div class="absolute -top-1 -right-1 w-4 h-4 bg-white dark:bg-gray-800 rounded-full flex items-center justify-center border border-gray-200 dark:border-gray-700 shadow-sm text-med-olive">${renderToStaticMarkup(<Check size={10} strokeWidth={4} />)}</div>`;
+          badges += `<div class="absolute -top-1 -right-1 w-4 h-4 bg-white dark:bg-gray-800 rounded-full flex items-center justify-center border border-gray-200 dark:border-gray-700 shadow-sm text-med-olive">${checkIconHtml}</div>`;
       }
 
       const html = `
-        <div class="relative flex items-center justify-center ${sizeClass} ${animationClass} rounded-full ${iconColor} ${border} ${shadow} transition-all transform hover:scale-110 ${zIndex}">
+        <div class="relative flex items-center justify-center ${sizeClass} ${animationClass} rounded-full ${iconColor} ${border} ${shadow} transition-all transform hover:scale-110">
             ${badges}
             ${iconHtml}
         </div>
@@ -369,7 +407,7 @@ export const GlobalMap: React.FC = () => {
           iconSize: isSelected ? [56, 56] : [36, 36],
           iconAnchor: isSelected ? [28, 56] : [18, 36],
       });
-  }, []);
+  }, [categoryIconsHtml, heartIconHtml, checkIconHtml]);
 
   const userIcon = L.divIcon({
     html: `
@@ -581,25 +619,16 @@ export const GlobalMap: React.FC = () => {
                   </>
               )}
 
-              {filteredLocations.map(item => {
-                  const isBooked = isInPlan(item.id);
-                  const isSelected = selectedItem?.id === item.id;
-                  const icon = createCustomIcon(item, isSelected, isBooked);
-                  
-                  return (
-                      <Marker 
-                        key={item.id} 
-                        position={[item.lat, item.lng]}
-                        icon={icon}
-                        eventHandlers={{
-                            click: (e) => {
-                                L.DomEvent.stopPropagation(e); // Prevent map click from firing
-                                handleMarkerClick(item);
-                            },
-                        }}
-                      />
-                  );
-              })}
+              {filteredLocations.map(item => (
+                  <MemoizedMarker
+                    key={item.id}
+                    item={item}
+                    isBooked={isInPlan(item.id)}
+                    isSelected={selectedItem?.id === item.id}
+                    onClick={handleMarkerClick}
+                    createCustomIcon={createCustomIcon}
+                  />
+              ))}
           </MapContainer>
           
           {/* Locate Me Floating Button */}

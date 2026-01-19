@@ -452,3 +452,19 @@ export const ExpenseTracker: React.FC = () => {
                                                         <div className="text-right">
                                                             <p className="text-[10px] font-bold uppercase text-gray-400 mb-1">
                                                                 {iPaid ? "Others Owe You" : iOwe ? "Your share" : "Group Total"}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })
+                                    )}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
