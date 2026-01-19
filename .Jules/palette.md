@@ -1,3 +1,3 @@
-## 2025-05-15 - [Icon-Only Button Accessibility]
-**Learning:** Icon-only buttons (like gallery controls, trash icons, or theme toggles) are common in this design system but often lack `aria-label` or descriptive text, making them inaccessible to screen readers.
-**Action:** Always provide `aria-label` for icon-only buttons. Use dynamic labels for toggles (e.g., "Switch to light mode" vs "Switch to dark mode") and use `aria-busy` in the base `Button` component when `isLoading` is true.
+## 2025-05-14 - [Accessibility and Build Integrity]
+**Learning:** Micro-UX improvements like ARIA labels and form associations are critical for accessibility. However, maintaining build integrity is paramount; a truncated or broken file can prevent the app from loading entirely, which is the ultimate bad UX. Always verify builds after manual file reconstructions.
+**Action:** Use Playwright to verify both presence and correct attributes (like `aria-label` or `for`/`id` matching) to ensure UX touches are actually applied and functional.

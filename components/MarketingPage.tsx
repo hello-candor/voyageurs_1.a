@@ -315,6 +315,7 @@ const MarketingConcierge = () => {
 
             <button 
                 onClick={() => setIsOpen(!isOpen)}
+                aria-label={isOpen ? "Close Céleste AI Chat" : "Open Céleste AI Chat"}
                 className={`w-14 h-14 rounded-full flex items-center justify-center text-white shadow-2xl transition-all duration-500 hover:scale-110 active:scale-95 group relative z-[110] 
                 ${isOpen ? 'bg-med-terracotta dark:bg-[#C25E3E] rotate-90' : 'bg-med-blue dark:bg-[#C25E3E] hover:bg-med-terracotta dark:hover:bg-[#A04028]'}`}
             >
@@ -436,19 +437,19 @@ const AuthForm = ({ onBack, onComplete, initialMode = 'signup' }: { onBack: () =
              
              {(!isLogin || isHostSignup) && (
                  <div className="space-y-2 animate-in fade-in slide-in-from-top-2">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 ml-1">Full Name</label>
-                    <input type="text" required value={name} onChange={e => setName(e.target.value)} className="w-full p-4 bg-slate-50 dark:bg-slate-800 rounded-xl outline-none focus:ring-1 focus:ring-med-terracotta transition-all text-med-blue dark:text-white" placeholder="Jean Dupont" />
+                    <label htmlFor="auth-name" className="text-[10px] font-bold uppercase tracking-widest text-slate-400 ml-1">Full Name</label>
+                    <input id="auth-name" type="text" required value={name} onChange={e => setName(e.target.value)} className="w-full p-4 bg-slate-50 dark:bg-slate-800 rounded-xl outline-none focus:ring-1 focus:ring-med-terracotta transition-all text-med-blue dark:text-white" placeholder="Jean Dupont" />
                  </div>
              )}
 
              <div className="space-y-2">
-               <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 ml-1">Email</label>
-               <input type="email" required value={email} onChange={e => setEmail(e.target.value)} className="w-full p-4 bg-slate-50 dark:bg-slate-800 rounded-xl outline-none focus:ring-1 focus:ring-med-terracotta transition-all text-med-blue dark:text-white placeholder:text-slate-300 dark:placeholder:text-slate-600" placeholder="name@example.com" />
+               <label htmlFor="auth-email" className="text-[10px] font-bold uppercase tracking-widest text-slate-400 ml-1">Email</label>
+               <input id="auth-email" type="email" required value={email} onChange={e => setEmail(e.target.value)} className="w-full p-4 bg-slate-50 dark:bg-slate-800 rounded-xl outline-none focus:ring-1 focus:ring-med-terracotta transition-all text-med-blue dark:text-white placeholder:text-slate-300 dark:placeholder:text-slate-600" placeholder="name@example.com" />
              </div>
 
              <div className="space-y-2">
-               <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 ml-1">Password</label>
-               <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className="w-full p-4 bg-slate-50 dark:bg-slate-800 rounded-xl outline-none focus:ring-1 focus:ring-med-terracotta transition-all text-med-blue dark:text-white" placeholder="••••••" />
+               <label htmlFor="auth-password" className="text-[10px] font-bold uppercase tracking-widest text-slate-400 ml-1">Password</label>
+               <input id="auth-password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className="w-full p-4 bg-slate-50 dark:bg-slate-800 rounded-xl outline-none focus:ring-1 focus:ring-med-terracotta transition-all text-med-blue dark:text-white" placeholder="••••••" />
              </div>
 
              <ButtonComp 
@@ -513,7 +514,7 @@ const Navbar = ({ onAuth, onLogin }: { onAuth: () => void, onLogin: () => void }
           <button 
             onClick={toggleTheme}
             className="w-9 h-9 flex items-center justify-center rounded-full bg-white/80 dark:bg-[#0f172a]/80 backdrop-blur-md border border-med-blue/10 dark:border-white/10 shadow-sm text-slate-500 dark:text-slate-400 hover:text-med-blue dark:hover:text-white transition-colors"
-            aria-label="Toggle theme"
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           >
               {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
           </button>

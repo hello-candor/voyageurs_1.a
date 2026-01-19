@@ -218,12 +218,12 @@ export const HubConnections: React.FC = () => {
                             <h4 className="font-serif text-xl mb-6 text-med-blue dark:text-white relative z-10">Invite Companion</h4>
                             <form onSubmit={handleInvite} className="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10">
                                 <div className="space-y-2">
-                                    <label className="text-[9px] font-bold uppercase text-gray-400 tracking-widest ml-1">Full Name</label>
-                                    <input required type="text" placeholder="Jean Dupont" value={inviteData.name} onChange={e => setInviteData({...inviteData, name: e.target.value})} className="w-full p-4 bg-gray-50 dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 outline-none text-sm dark:text-white focus:border-med-terracotta transition-colors" />
+                                    <label htmlFor="companion-name" className="text-[9px] font-bold uppercase text-gray-400 tracking-widest ml-1">Full Name</label>
+                                    <input id="companion-name" required type="text" placeholder="Jean Dupont" value={inviteData.name} onChange={e => setInviteData({...inviteData, name: e.target.value})} className="w-full p-4 bg-gray-50 dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 outline-none text-sm dark:text-white focus:border-med-terracotta transition-colors" />
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="text-[9px] font-bold uppercase text-gray-400 tracking-widest ml-1">Email Address</label>
-                                    <input required type="email" placeholder="email@example.com" value={inviteData.email} onChange={e => setInviteData({...inviteData, email: e.target.value})} className="w-full p-4 bg-gray-50 dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 outline-none text-sm dark:text-white focus:border-med-terracotta transition-colors" />
+                                    <label htmlFor="companion-email" className="text-[9px] font-bold uppercase text-gray-400 tracking-widest ml-1">Email Address</label>
+                                    <input id="companion-email" required type="email" placeholder="email@example.com" value={inviteData.email} onChange={e => setInviteData({...inviteData, email: e.target.value})} className="w-full p-4 bg-gray-50 dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 outline-none text-sm dark:text-white focus:border-med-terracotta transition-colors" />
                                 </div>
                                 <div className="md:col-span-2 flex gap-3 pt-2">
                                     <Button type="submit" isLoading={isInviting} loadingText="Sending..." variant="primary" fullWidth size="md">

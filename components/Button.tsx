@@ -64,7 +64,7 @@ export const Button: React.FC<ButtonProps> = ({
       {...props}
     >
       <span className="flex items-center justify-center gap-2">
-        {isLoading && <span className="w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin mr-1" />}
+        {isLoading && <span className="w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin mr-1" aria-hidden="true" />}
         {isLoading ? loadingText : children}
       </span>
     </button>
