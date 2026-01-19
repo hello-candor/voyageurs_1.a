@@ -27,7 +27,7 @@ const getEnvVar = (key: string, defaultValue: string) => {
 // Configuration for 'v6yage4rs' project with provided API Key
 const firebaseConfig = {
   // Update your .env file to use VITE_ prefix (e.g. VITE_FIREBASE_API_KEY)
-  apiKey: getEnvVar('VITE_FIREBASE_API_KEY', "AIzaSyAC5sjtZnu9ccHXLVeoiawnjq0w_dwNeq8"),
+  apiKey: getEnvVar('VITE_FIREBASE_API_KEY', ""),
   authDomain: "v6yage4rs.firebaseapp.com",
   projectId: "v6yage4rs",
   storageBucket: "v6yage4rs.firebasestorage.app",
