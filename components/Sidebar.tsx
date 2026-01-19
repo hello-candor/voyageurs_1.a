@@ -145,6 +145,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onClick={toggleTheme}
                 className="flex-1 flex items-center justify-center py-2.5 bg-white dark:bg-gray-800 text-gray-400 hover:text-med-blue dark:hover:text-blue-300 rounded-xl transition-all border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md"
                 title="Toggle Theme"
+                aria-label={theme === 'dark' ? "Switch to light mode" : "Switch to dark mode"}
             >
                 {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
             </button>
@@ -153,6 +154,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     onClick={onToggleCollapse}
                     className="p-2.5 bg-white dark:bg-gray-800 text-gray-400 hover:text-med-blue rounded-xl transition-all border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md"
                     title={isCollapsed ? "Expand" : "Collapse"}
+                    aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
                 >
                     {isCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
                 </button>

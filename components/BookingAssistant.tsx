@@ -140,6 +140,7 @@ export const BookingAssistant: React.FC = () => {
                                                         size="icon"
                                                         className="w-10 h-10 text-gray-400 hover:text-red-500"
                                                         title="Remove from plan"
+                                                        aria-label="Remove from plan"
                                                     >
                                                         <Trash2 size={16} />
                                                     </Button>

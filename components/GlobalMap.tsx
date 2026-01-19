@@ -32,6 +32,20 @@ const CATEGORY_ICONS: Record<string, React.ElementType> = {
     'Agenda': Calendar
 };
 
+// --- PRE-RENDERED STATIC ICONS ---
+// We pre-render these once to avoid calling renderToStaticMarkup during Marker rendering loops
+const CATEGORY_ICON_HTML = Object.entries(CATEGORY_ICONS).reduce((acc, [cat, Icon]) => {
+    acc[cat] = renderToStaticMarkup(
+        <div className="flex items-center justify-center w-full h-full text-white">
+            <Icon size={16} strokeWidth={2.5} />
+        </div>
+    );
+    return acc;
+}, {} as Record<string, string>);
+
+const HEART_ICON_HTML = renderToStaticMarkup(<Heart size={10} fill="currentColor" />);
+const CHECK_ICON_HTML = renderToStaticMarkup(<Check size={10} strokeWidth={4} />);
+
 type CategoryType = 'All' | 'Agenda' | 'Stay' | 'Dining' | 'Vineyard' | 'Nightlife' | 'Beach' | 'Shopping' | 'Activity' | 'Favorites';
 
 interface MapItem {
@@ -72,28 +86,68 @@ const MapEvents: React.FC<{ onDismiss: () => void }> = ({ onDismiss }) => {
     return null;
 };
 
-// --- Memoized Marker Component ---
-// Prevents Leaflet markers from re-rendering unless their specific state changes
-const MemoizedMarker = React.memo(({
-    item,
-    isSelected,
-    isBooked,
-    onClick,
-    createCustomIcon
-}: {
+// --- Optimized Memoized Marker Component ---
+interface MapMarkerProps {
     item: MapItem;
     isSelected: boolean;
     isBooked: boolean;
     onClick: (item: MapItem) => void;
-    createCustomIcon: (item: MapItem, isSelected: boolean, isBooked: boolean) => L.DivIcon;
-}) => {
-    const icon = useMemo(() => createCustomIcon(item, isSelected, isBooked), [item.id, isSelected, isBooked, createCustomIcon]);
+}
+
+const MapMarker = React.memo(({ item, isSelected, isBooked, onClick }: MapMarkerProps) => {
+    const icon = useMemo(() => {
+        let iconColor = 'bg-med-blue';
+
+        // Base Colors
+        if (item.category === 'Stay') iconColor = 'bg-blue-600';
+        else if (item.category === 'Dining') iconColor = 'bg-med-terracotta';
+        else if (item.category === 'Vineyard') iconColor = 'bg-purple-600';
+        else if (item.category === 'Nightlife') iconColor = 'bg-indigo-600';
+        else if (item.category === 'Beach') iconColor = 'bg-cyan-500';
+        else if (item.category === 'Shopping') iconColor = 'bg-pink-500';
+        else if (item.category === 'Agenda') iconColor = 'bg-med-terracotta';
+        else iconColor = 'bg-emerald-600'; // Activity
+
+        // Specific Icon Overrides
+        if (item.isConfirmedStay) {
+            iconColor = 'bg-med-olive';
+        }
+
+        const iconHtml = CATEGORY_ICON_HTML[item.category] || CATEGORY_ICON_HTML['Activity'];
+
+        const animationClass = isSelected ? 'animate-subtle-pulse' : '';
+        const sizeClass = isSelected ? 'w-14 h-14' : 'w-9 h-9';
+        const zIndex = isSelected ? 'z-[1000]' : item.isAgenda ? 'z-[900]' : 'z-[100]';
+        const border = isSelected ? 'border-4 border-white dark:border-gray-800' : 'border-2 border-white dark:border-gray-800';
+        const shadow = isSelected ? 'shadow-2xl' : 'shadow-lg';
+
+        // Badges using pre-rendered HTML
+        let badges = '';
+        if (item.isFavorite) {
+            badges += `<div class="absolute -top-1 -right-1 w-4 h-4 bg-white dark:bg-gray-800 rounded-full flex items-center justify-center border border-gray-200 dark:border-gray-700 shadow-sm text-med-terracotta">${HEART_ICON_HTML}</div>`;
+        } else if (isBooked) {
+            badges += `<div class="absolute -top-1 -right-1 w-4 h-4 bg-white dark:bg-gray-800 rounded-full flex items-center justify-center border border-gray-200 dark:border-gray-700 shadow-sm text-med-olive">${CHECK_ICON_HTML}</div>`;
+        }
+
+        const html = `
+          <div class="relative flex items-center justify-center ${sizeClass} ${animationClass} rounded-full ${iconColor} ${border} ${shadow} transition-all transform hover:scale-110 ${zIndex}">
+              ${badges}
+              ${iconHtml}
+          </div>
+        `;
+
+        return L.divIcon({
+            html: html,
+            className: 'bg-transparent',
+            iconSize: isSelected ? [56, 56] : [36, 36],
+            iconAnchor: isSelected ? [28, 56] : [18, 36],
+        });
+    }, [item.id, item.category, item.isConfirmedStay, item.isAgenda, item.isFavorite, isSelected, isBooked]);
 
     return (
         <Marker
             position={[item.lat, item.lng]}
             icon={icon}
-            zIndexOffset={isSelected ? 1000 : item.isAgenda ? 900 : 0}
             eventHandlers={{
                 click: (e) => {
                     L.DomEvent.stopPropagation(e);
@@ -358,57 +412,6 @@ export const GlobalMap: React.FC = () => {
     );
   }, []);
 
-  // --- Custom Marker Icon Generator ---
-  const createCustomIcon = useCallback((item: MapItem, isSelected: boolean, isBooked: boolean) => {
-      let iconColor = 'bg-med-blue';
-      let iconHtml = categoryIconsHtml[item.category] || categoryIconsHtml['Activity'];
-      
-      // Base Colors & Overrides
-      if (item.category === 'Stay') iconColor = 'bg-blue-600';
-      else if (item.category === 'Dining') iconColor = 'bg-med-terracotta';
-      else if (item.category === 'Vineyard') iconColor = 'bg-purple-600';
-      else if (item.category === 'Nightlife') iconColor = 'bg-indigo-600';
-      else if (item.category === 'Beach') iconColor = 'bg-cyan-500';
-      else if (item.category === 'Shopping') iconColor = 'bg-pink-500';
-      else if (item.category === 'Agenda') iconColor = 'bg-med-terracotta';
-      else iconColor = 'bg-emerald-600';
-
-      if (item.isConfirmedStay) {
-          iconColor = 'bg-med-olive';
-          iconHtml = categoryIconsHtml['Stay'];
-      } else if (item.isAgenda) {
-          iconColor = 'bg-med-terracotta';
-          iconHtml = categoryIconsHtml['Agenda'];
-      }
-
-      const animationClass = isSelected ? 'animate-subtle-pulse' : '';
-      const sizeClass = isSelected ? 'w-14 h-14' : 'w-9 h-9';
-      const border = isSelected ? 'border-4 border-white dark:border-gray-800' : 'border-2 border-white dark:border-gray-800';
-      const shadow = isSelected ? 'shadow-2xl' : 'shadow-lg';
-
-      // Badges - use pre-rendered HTML
-      let badges = '';
-      if (item.isFavorite) {
-          badges += `<div class="absolute -top-1 -right-1 w-4 h-4 bg-white dark:bg-gray-800 rounded-full flex items-center justify-center border border-gray-200 dark:border-gray-700 shadow-sm text-med-terracotta">${heartIconHtml}</div>`;
-      } else if (isBooked) {
-          badges += `<div class="absolute -top-1 -right-1 w-4 h-4 bg-white dark:bg-gray-800 rounded-full flex items-center justify-center border border-gray-200 dark:border-gray-700 shadow-sm text-med-olive">${checkIconHtml}</div>`;
-      }
-
-      const html = `
-        <div class="relative flex items-center justify-center ${sizeClass} ${animationClass} rounded-full ${iconColor} ${border} ${shadow} transition-all transform hover:scale-110">
-            ${badges}
-            ${iconHtml}
-        </div>
-      `;
-
-      return L.divIcon({
-          html: html,
-          className: 'bg-transparent',
-          iconSize: isSelected ? [56, 56] : [36, 36],
-          iconAnchor: isSelected ? [28, 56] : [18, 36],
-      });
-  }, [categoryIconsHtml, heartIconHtml, checkIconHtml]);
-
   const userIcon = L.divIcon({
     html: `
         <div class="relative flex items-center justify-center w-6 h-6">
@@ -620,13 +623,12 @@ export const GlobalMap: React.FC = () => {
               )}
 
               {filteredLocations.map(item => (
-                  <MemoizedMarker
+                  <MapMarker
                     key={item.id}
                     item={item}
                     isBooked={isInPlan(item.id)}
                     isSelected={selectedItem?.id === item.id}
                     onClick={handleMarkerClick}
-                    createCustomIcon={createCustomIcon}
                   />
               ))}
           </MapContainer>
