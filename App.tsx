@@ -113,7 +113,7 @@ const App = () => {
                 <p className="text-[13px] text-slate-500 font-medium">© 2026 Candor Digital Group. All rights reserved.</p>
             </div>
           </footer>
-          <button onClick={scrollToTop} className={`fixed z-[130] p-3 rounded-full bg-white/90 dark:bg-gray-800/90 text-med-blue shadow-xl transition-all duration-500 bottom-28 right-4 lg:bottom-10 lg:right-10 ${showScrollTop ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10 pointer-events-none'}`}>
+          <button onClick={scrollToTop} aria-label="Scroll to top" className={`fixed z-[130] p-3 rounded-full bg-white/90 dark:bg-gray-800/90 text-med-blue shadow-xl transition-all duration-500 bottom-28 right-4 lg:bottom-10 lg:right-10 ${showScrollTop ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10 pointer-events-none'}`}>
             <ArrowUp size={20} strokeWidth={2.5} />
           </button>
           <Suspense fallback={null}>

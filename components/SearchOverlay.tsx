@@ -64,6 +64,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose, o
                 <div className="flex justify-end mb-8">
                     <button 
                         onClick={onClose}
+                        aria-label="Close search"
                         className="p-2 bg-white/10 hover:bg-white/20 rounded-full text-white transition-all"
                     >
                         <X size={24} />
