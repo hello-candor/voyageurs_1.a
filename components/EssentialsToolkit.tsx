@@ -10,6 +10,7 @@ import { LanguageHelper } from './LanguageHelper';
 import { EtiquetteGuide } from './EtiquetteGuide';
 import { HubView } from './HubLayout';
 import { SegmentedControl } from './SegmentedControl';
+import { sanitizeHtml } from '../utils/sanitize';
 
 interface EssentialsToolkitProps {
     onNavigate?: (view: HubView) => void;
@@ -438,7 +439,7 @@ export const EssentialsToolkit: React.FC<EssentialsToolkitProps> = ({ onNavigate
                                     </div>
                                 </div>
                                 <div className="p-8 md:p-12 md:px-20 prose dark:prose-invert max-w-none text-gray-600 dark:text-gray-300 font-sans leading-loose text-base md:text-lg">
-                                    <div dangerouslySetInnerHTML={{ __html: selectedPost.content }} />
+                                    <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(selectedPost.content) }} />
                                 </div>
                             </div>
                         ) : (
