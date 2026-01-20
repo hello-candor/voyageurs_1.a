@@ -199,7 +199,8 @@ export const Navigation: React.FC = () => {
                 <button 
                     onClick={toggleTheme} 
                     className={`hidden lg:flex w-9 h-9 rounded-full items-center justify-center transition-all duration-300 ${isScrolled ? 'text-gray-400 hover:text-med-blue hover:bg-gray-100 dark:hover:bg-gray-800' : 'bg-white/10 hover:bg-white/20 text-white'}`}
-                    title="Toggle Theme"
+                    aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+                    title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
                 >
                     {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
                 </button>
@@ -233,7 +234,8 @@ export const Navigation: React.FC = () => {
                     onClick={() => setIsMobileMenuOpen(true)} 
                     className={`lg:hidden w-9 h-9 rounded-full flex items-center justify-center transition-all duration-300
                         ${isScrolled ? 'bg-gray-100 dark:bg-gray-800 text-med-blue dark:text-white' : 'bg-white/10 text-white'}`}
-                    aria-label="Menu"
+                    aria-label="Open navigation menu"
+                    aria-expanded={isMobileMenuOpen}
                 >
                     <Menu size={20} />
                 </button>
@@ -250,7 +252,13 @@ export const Navigation: React.FC = () => {
                     <div className="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center"><Anchor size={20} /></div>
                     <span className="font-serif text-2xl font-bold">Menu</span>
                 </div>
-                <button onClick={() => setIsMobileMenuOpen(false)} className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center text-white"><X size={24} /></button>
+                <button
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center text-white"
+                    aria-label="Close navigation menu"
+                >
+                    <X size={24} />
+                </button>
             </div>
             <div className="flex-1 flex flex-col justify-center gap-6">
                 {displayedLinks.map((link, idx) => (
