@@ -424,14 +424,17 @@ export const GlobalMap: React.FC = () => {
     iconAnchor: [12, 12],
   });
 
-  const handleMarkerClick = (item: MapItem) => {
+  // Memoized to prevent unnecessary re-renders of all MapMarker components
+  // when GlobalMap re-renders (e.g. during search query input).
+  const handleMarkerClick = useCallback((item: MapItem) => {
       setSelectedItem(item);
       setMapCenter([item.lat, item.lng]);
       setMapZoom(16);
       // We do NOT set the search query here, to allow browsing without narrowing the filter
-  };
+  }, []);
 
-  const handlePlanToggle = () => {
+  // Stable reference for the plan toggle action to avoid re-rendering markers
+  const handlePlanToggle = useCallback(() => {
       if (!selectedItem) return;
       if (isInPlan(selectedItem.id)) {
           removeFromPlan(selectedItem.id);
@@ -447,7 +450,7 @@ export const GlobalMap: React.FC = () => {
               image: selectedItem.image
           });
       }
-  };
+  }, [selectedItem, isInPlan, removeFromPlan, addToPlan, travelers]);
 
   const filterCategories: CategoryType[] = ['All', 'Agenda', 'Favorites', 'Stay', 'Dining', 'Vineyard', 'Nightlife', 'Beach', 'Shopping', 'Activity'];
   const hasActiveFilters = !!searchQuery || !!priceFilter || !!tagFilter || isLGBTMode;
