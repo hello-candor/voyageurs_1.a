@@ -91,6 +91,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose, o
                     <button 
                         type="submit"
                         disabled={!query.trim() || isAiLoading}
+                        aria-label={isAiLoading ? "Searching..." : "Submit search"}
                         className="absolute right-4 top-1/2 -translate-y-1/2 p-3 bg-med-terracotta hover:bg-[#c56143] text-white rounded-full transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         {isAiLoading ? <Loader2 size={20} className="animate-spin" /> : <ArrowRight size={20} />}
