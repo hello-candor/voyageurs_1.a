@@ -80,10 +80,24 @@ export const Gallery: React.FC = () => {
     if (selectedIndex !== null) {
       document.body.style.overflow = 'hidden';
       setModalImageLoaded(false); 
+
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') setSelectedIndex(null);
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          setSelectedIndex(prev => (prev === null || prev === 0 ? displayImages.length - 1 : (prev as number) - 1));
+        }
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          setSelectedIndex(prev => (prev === null || prev === displayImages.length - 1 ? 0 : (prev as number) + 1));
+        }
+      };
+      window.addEventListener('keydown', handleKeyDown);
+      return () => window.removeEventListener('keydown', handleKeyDown);
     } else {
       document.body.style.overflow = 'unset';
     }
-  }, [selectedIndex]);
+  }, [selectedIndex, displayImages.length]);
 
   const handleTabChange = (tabId: string) => {
     setActiveTab(tabId);
@@ -177,13 +191,15 @@ export const Gallery: React.FC = () => {
                         </p>
                    </div>
 
-                   <div className="hidden lg:flex flex-col gap-3">
+                   <div className="hidden lg:flex flex-col gap-3" role="tablist" aria-label="Gallery collections">
                       {extendedCollections.map((col) => {
                         const Icon = ICON_MAP[col.iconName] || Landmark;
                         const isActive = activeTab === col.id;
                         return (
                             <button
                               key={col.id}
+                              role="tab"
+                              aria-selected={isActive}
                               onClick={() => handleTabChange(col.id)}
                               className={`flex items-center gap-4 p-5 rounded-2xl transition-all duration-300 border w-full text-left ${
                                 isActive
@@ -210,13 +226,15 @@ export const Gallery: React.FC = () => {
             <div className="lg:w-2/3 min-h-[500px]">
                {/* Mobile Fixed Grid Tabs */}
                <div ref={tabsRef} className="lg:hidden sticky top-0 z-30 bg-med-sand/95 dark:bg-slate-900/95 backdrop-blur-md -mx-[4%] px-[4%] py-3 mb-8 border-b border-med-terracotta/10 transition-all duration-300">
-                  <div className="flex overflow-x-auto gap-3 pb-1 scrollbar-hide snap-x">
+                  <div className="flex overflow-x-auto gap-3 pb-1 scrollbar-hide snap-x" role="tablist" aria-label="Gallery collections">
                     {extendedCollections.map((col) => {
                         const Icon = ICON_MAP[col.iconName] || Landmark;
                         const isActive = activeTab === col.id;
                         return (
                             <button
                                 key={col.id}
+                                role="tab"
+                                aria-selected={isActive}
                                 onClick={() => handleTabChange(col.id)}
                                 className={`flex items-center gap-2 px-5 py-2.5 rounded-full transition-all duration-300 border whitespace-nowrap snap-center ${
                                     isActive
@@ -323,16 +341,20 @@ export const Gallery: React.FC = () => {
 
       {/* Lightbox Modal */}
       {selectedIndex !== null && (
-        <div className="fixed inset-0 z-[200] bg-black/95 backdrop-blur-xl flex items-center justify-center animate-in fade-in duration-300">
+        <div
+            className="fixed inset-0 z-[200] bg-black/95 backdrop-blur-xl flex items-center justify-center animate-in fade-in duration-300"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Image lightbox"
+        >
             
             <div className="absolute top-6 right-6 z-50">
                 <Button 
                     onClick={() => setSelectedIndex(null)} 
                     variant="ghost" 
                     size="icon" 
-                    aria-label="Close gallery"
-                    className="text-white hover:bg-white/10"
                     aria-label="Close lightbox"
+                    className="text-white hover:bg-white/10"
                 >
                     <X size={24} />
                 </Button>
@@ -345,7 +367,6 @@ export const Gallery: React.FC = () => {
                     size="icon" 
                     aria-label="Previous image"
                     className="text-white hover:bg-white/10"
-                    aria-label="Previous image"
                 >
                     <ChevronLeft size={24} />
                 </Button>
@@ -358,7 +379,6 @@ export const Gallery: React.FC = () => {
                     size="icon" 
                     aria-label="Next image"
                     className="text-white hover:bg-white/10"
-                    aria-label="Next image"
                 >
                     <ChevronRight size={24} />
                 </Button>
@@ -388,6 +408,9 @@ export const Gallery: React.FC = () => {
                 </div>
                 
                 <div className="mt-6 text-center max-w-2xl px-4" onClick={(e) => e.stopPropagation()}>
+                    <p className="text-white/50 text-[10px] font-bold uppercase tracking-widest mb-2">
+                        Image {selectedIndex + 1} of {displayImages.length}
+                    </p>
                     <h3 className="text-white text-xl font-serif mb-2 flex items-center justify-center gap-2">
                         {displayImages[selectedIndex].caption}
                         {(displayImages[selectedIndex] as any).isDynamic && <Sparkles size={14} className="text-med-terracotta" />}
