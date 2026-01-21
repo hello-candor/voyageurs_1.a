@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { 
     Plane, Bed, Ticket, MapPin, Calculator, Loader2, 
     Check, ChevronRight, ArrowRight, Wallet, Info, Globe, Search, Users, Sparkles, Calendar, Train, Plus, Share2
@@ -94,7 +94,7 @@ export const TripPlanner: React.FC<TripPlannerProps> = ({ initialTab, embedded =
     if (initialTab) setActiveTab(initialTab);
   }, [initialTab]);
 
-  const handleEstimate = async (e?: React.FormEvent) => {
+  const handleEstimate = useCallback(async (e?: React.FormEvent) => {
       if (e) e.preventDefault();
       if (!origin) return;
       setIsEstimating(true);
@@ -115,9 +115,9 @@ export const TripPlanner: React.FC<TripPlannerProps> = ({ initialTab, embedded =
               accommodation: user.travelDetails?.accommodation || ''
           } as any);
       }
-  };
+  }, [origin, destination, startDate, endDate, user, updateTravelDetails]);
 
-  const handleShareItinerary = async () => {
+  const handleShareItinerary = useCallback(async () => {
       setIsSharing(true);
       
       // Serialize current state
@@ -149,9 +149,9 @@ export const TripPlanner: React.FC<TripPlannerProps> = ({ initialTab, embedded =
       } finally {
           setIsSharing(false);
       }
-  };
+  }, [items, travelers, durationDays, config.appName, addNotification]);
 
-  const handleSelectOption = (option: any) => {
+  const handleSelectOption = useCallback((option: any) => {
     let bookingUrl = '';
     let secondaryBookingUrl: string | undefined = undefined;
 
@@ -217,7 +217,7 @@ export const TripPlanner: React.FC<TripPlannerProps> = ({ initialTab, embedded =
         `${option.title} added to your plan.`, 
         'success'
     );
-  };
+  }, [origin, startDate, endDate, travelers, addToPlan, updateOfficialItinerary, addNotification]);
 
   const displayOptions = estimates?.options || REC_FLIGHTS;
 

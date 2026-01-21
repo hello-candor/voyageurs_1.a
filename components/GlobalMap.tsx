@@ -412,7 +412,7 @@ export const GlobalMap: React.FC = () => {
     );
   }, []);
 
-  const userIcon = L.divIcon({
+  const userIcon = useMemo(() => L.divIcon({
     html: `
         <div class="relative flex items-center justify-center w-6 h-6">
             <div class="absolute inset-0 bg-blue-500 rounded-full animate-ping opacity-40"></div>
@@ -422,16 +422,16 @@ export const GlobalMap: React.FC = () => {
     className: 'bg-transparent',
     iconSize: [24, 24],
     iconAnchor: [12, 12],
-  });
+  }), []);
 
-  const handleMarkerClick = (item: MapItem) => {
+  const handleMarkerClick = useCallback((item: MapItem) => {
       setSelectedItem(item);
       setMapCenter([item.lat, item.lng]);
       setMapZoom(16);
       // We do NOT set the search query here, to allow browsing without narrowing the filter
-  };
+  }, []);
 
-  const handlePlanToggle = () => {
+  const handlePlanToggle = useCallback(() => {
       if (!selectedItem) return;
       if (isInPlan(selectedItem.id)) {
           removeFromPlan(selectedItem.id);
@@ -447,7 +447,7 @@ export const GlobalMap: React.FC = () => {
               image: selectedItem.image
           });
       }
-  };
+  }, [selectedItem, isInPlan, removeFromPlan, addToPlan, travelers]);
 
   const filterCategories: CategoryType[] = ['All', 'Agenda', 'Favorites', 'Stay', 'Dining', 'Vineyard', 'Nightlife', 'Beach', 'Shopping', 'Activity'];
   const hasActiveFilters = !!searchQuery || !!priceFilter || !!tagFilter || isLGBTMode;
