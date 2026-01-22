@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, useMemo } from 'react';
+import React, { createContext, useContext, useEffect, useState, useMemo, useCallback } from 'react';
 import { useUser } from './UserContext';
 import { PlanItem, PlanCategory, PricingType } from '../types';
 
@@ -181,45 +181,51 @@ export const TripPlannerProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }));
   }, [travelers, durationDays]);
 
-  const addToPlan = (item: PlanItem) => {
+  // Memoize action functions to ensure stable references are passed down via context.
+  // This prevents unnecessary re-renders in components that consume these actions
+  // but don't depend on the 'items' or other changing state.
+  const addToPlan = useCallback((item: PlanItem) => {
     setItems(prev => {
       if (prev.find(i => i.id === item.id)) return prev;
       return [...prev, { ...item, bookingStatus: 'planned' }];
     });
     setPendingItem(item);
-  };
+  }, []);
 
-  const removeFromPlan = (id: string) => {
+  const removeFromPlan = useCallback((id: string) => {
     setItems(prev => prev.filter(i => i.id !== id));
-  };
+  }, []);
 
-  const markAsBooked = (id: string, confirmation?: string) => {
+  const markAsBooked = useCallback((id: string, confirmation?: string) => {
       setItems(prev => prev.map(i => i.id === id ? { ...i, bookingStatus: 'booked', bookingConfirmation: confirmation } : i));
-  };
+  }, []);
 
-  const isInPlan = (id: string) => {
+  const isInPlan = useCallback((id: string) => {
     return items.some(i => i.id === id);
-  };
+  }, [items]);
 
-  const updateSettings = (newTravelers: number, newDays: number) => {
+  const updateSettings = useCallback((newTravelers: number, newDays: number) => {
     setTravelers(newTravelers);
     setDurationDays(newDays);
-  };
+  }, []);
 
-  const clearPlan = () => {
+  const clearPlan = useCallback(() => {
     setItems([]);
-  };
+  }, []);
 
-  const clearPendingItem = () => {
+  const clearPendingItem = useCallback(() => {
     setPendingItem(null);
-  };
+  }, []);
 
-  const focusItem = (item: PlanItem | null) => {
+  const focusItem = useCallback((item: PlanItem | null) => {
       setFocusedItem(item);
-  }
+  }, []);
 
-  const totalCost = items.reduce((sum, item) => sum + (item.cost || 0), 0);
+  // Recalculate total cost only when items change.
+  const totalCost = useMemo(() => items.reduce((sum, item) => sum + (item.cost || 0), 0), [items]);
 
+  // The context value is memoized to prevent cascading re-renders across the app.
+  // Components using useTripPlanner will only re-render if one of these dependencies changes.
   const value = useMemo(() => ({
       items, 
       travelers, 
@@ -235,7 +241,11 @@ export const TripPlannerProvider: React.FC<{ children: React.ReactNode }> = ({ c
       clearPlan, 
       clearPendingItem,
       focusItem
-  }), [items, travelers, durationDays, totalCost, pendingItem, focusedItem]);
+  }), [
+      items, travelers, durationDays, totalCost, pendingItem, focusedItem,
+      addToPlan, removeFromPlan, markAsBooked, isInPlan, updateSettings,
+      clearPlan, clearPendingItem, focusItem
+  ]);
 
   return (
     <TripPlannerContext.Provider value={value}>
