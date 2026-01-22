@@ -51,6 +51,7 @@ import {
 } from 'lucide-react';
 import { AnimatePresence } from 'framer-motion';
 import { GoogleGenAI } from "@google/genai";
+import { getEnvVar } from '../utils/env';
 import { useAuth } from '../context/AuthContext';
 import { useUser } from '../context/UserContext';
 import { useNotification } from '../context/NotificationContext';
@@ -79,7 +80,8 @@ KEY RULES:
 // --- Gemini API Helper ---
 const callMarketingGemini = async (prompt: string, history: any[] = []) => {
   try {
-    const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+    const apiKey = getEnvVar('VITE_GEMINI_API_KEY', getEnvVar('GEMINI_API_KEY', getEnvVar('API_KEY', "")));
+    const ai = new GoogleGenAI({ apiKey });
     
     const contents = history.map(msg => ({
       role: msg.role,

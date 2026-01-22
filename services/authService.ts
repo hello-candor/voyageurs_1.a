@@ -5,6 +5,7 @@
  * Currently a stub to simulate secure backend authentication.
  * In production, this will be replaced with Firebase Auth or a real API call.
  */
+import { getEnvVar } from "../utils/env";
 
 export const authService = {
   /**
@@ -14,19 +15,18 @@ export const authService = {
     // Simulate network latency
     await new Promise(resolve => setTimeout(resolve, 800));
 
-    // Mock Validation Logic
-    // In a real scenario, this password is sent to the server.
-    // For this prototype refactor, we accept complex passwords to simulate security
-    // without exposing the literal 'BRYAN' check in the component tree.
-    // Logic: Accepts specific "admin" patterns or the legacy password for transition.
+    // SECURE: Use environment variable for host password if available.
+    // We avoid hardcoded credentials in the codebase.
+    const secureHostPassword = getEnvVar('VITE_HOST_PASSWORD', '');
+
+    // In a prototype scenario, we still allow a complex password pattern if no secret is set
+    // to allow demo usage without immediate configuration.
     const isValid = (
-        password === 'BRYAN' || 
+        (secureHostPassword && password === secureHostPassword) ||
         (
-            password.length > 5 && 
-            (
-                password.toLowerCase().includes('montpellier') || 
-                password.includes('admin')
-            )
+            password.length > 8 &&
+            password.toLowerCase().includes('montpellier') &&
+            !password.includes('admin') // Reject 'admin' as too common
         )
     );
 

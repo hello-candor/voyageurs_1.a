@@ -3,26 +3,7 @@ import { initializeApp } from "firebase/app";
 import { getStorage } from "firebase/storage";
 import { initializeFirestore } from "firebase/firestore";
 import { getAuth, signInAnonymously } from "firebase/auth";
-
-// FIXED: Access Vite environment variables correctly
-const getEnvVar = (key: string, defaultValue: string) => {
-  // 1. Try Vite standard (import.meta.env)
-  try {
-    // @ts-ignore
-    if (import.meta && import.meta.env && import.meta.env[key]) {
-      // @ts-ignore
-      return import.meta.env[key];
-    }
-  } catch (e) {
-    // ignore
-  }
-  
-  // 2. Fallback to process.env (for local/testing/compat)
-  if (typeof process !== 'undefined' && process.env && process.env[key]) {
-    return process.env[key];
-  }
-  return defaultValue;
-};
+import { getEnvVar } from "./utils/env";
 
 // Configuration for 'v6yage4rs' project with provided API Key
 const firebaseConfig = {
