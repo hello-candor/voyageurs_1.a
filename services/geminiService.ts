@@ -2,12 +2,16 @@
 import { ChatSource, Type, ItinerarySuggestion } from "../types";
 import { DEFAULT_HOTEL_DATA, DEFAULT_DINING_DATA, DEFAULT_AGENDA_DATA, DEFAULT_EXPLORATION_DATA, DEFAULT_ACTIVITY_DATA } from '../data/defaults';
 import { GoogleGenAI, GenerateContentResponse, Content, Part } from "@google/genai";
+import { getEnvVar } from "../utils/env";
 
 // --- Internal Helper ---
 const generateContent = async (params: { model: string, contents: any, config?: any }): Promise<any> => {
   try {
-      // @google/genai-sdk: Always use process.env.API_KEY directly when initializing.
-      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+      // SECURE: Use helper to access API key safely across environments.
+      // Prioritize VITE_GEMINI_API_KEY for client, fallback to GEMINI_API_KEY or API_KEY.
+      const apiKey = getEnvVar('VITE_GEMINI_API_KEY', getEnvVar('GEMINI_API_KEY', getEnvVar('API_KEY', "")));
+
+      const ai = new GoogleGenAI({ apiKey });
       const response = await ai.models.generateContent({
           model: params.model,
           contents: params.contents,

@@ -1,5 +1,6 @@
 
 import { GoogleGenAI } from "@google/genai";
+import { getEnvVar } from "../utils/env";
 
 export default async function handler(req: any, res: any) {
   // Handle CORS preflight if necessary (though usually handled by the platform)
@@ -12,16 +13,18 @@ export default async function handler(req: any, res: any) {
   }
 
   try {
-    // @google/genai-sdk: The API key must be obtained exclusively from process.env.API_KEY.
-    if (!process.env.API_KEY) {
-      console.error("Server Error: process.env.API_KEY is missing.");
+    // SECURE: Use centralized helper to access API key safely.
+    const apiKey = getEnvVar('GEMINI_API_KEY', getEnvVar('API_KEY', ''));
+
+    if (!apiKey) {
+      console.error("Server Error: Gemini API Key is missing.");
       return res.status(500).json({ error: 'Server configuration error' });
     }
 
     const { model, contents, config } = req.body;
 
-    // @google/genai-sdk: Initialize with the mandatory API_KEY.
-    const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+    // @google/genai-sdk: Initialize with the mandatory apiKey.
+    const ai = new GoogleGenAI({ apiKey });
     
     // Proxy the request to Gemini
     const response = await ai.models.generateContent({
