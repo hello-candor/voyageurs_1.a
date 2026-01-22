@@ -515,6 +515,7 @@ const Navbar = ({ onAuth, onLogin }: { onAuth: () => void, onLogin: () => void }
             onClick={toggleTheme}
             className="w-9 h-9 flex items-center justify-center rounded-full bg-white/80 dark:bg-[#0f172a]/80 backdrop-blur-md border border-med-blue/10 dark:border-white/10 shadow-sm text-slate-500 dark:text-slate-400 hover:text-med-blue dark:hover:text-white transition-colors"
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           >
               {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
           </button>
@@ -724,12 +725,19 @@ export const MarketingPage = ({ onHostLogin, onPrivacyClick, onTermsClick }: any
   return (
     <div className="font-body bg-[#F5F2EB] dark:bg-[#0f172a] text-slate-800 dark:text-slate-200 selection:bg-med-terracotta selection:text-white transition-colors duration-300 relative">
       <Styles />
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[1000] focus:px-6 focus:py-3 focus:bg-med-blue focus:text-white focus:rounded-2xl focus:shadow-2xl focus:font-bold focus:uppercase focus:tracking-widest focus:text-[10px] transition-all"
+      >
+        Skip to Content
+      </a>
       <Navbar 
         onAuth={() => handleAuth('host_signup')} 
         onLogin={() => handleAuth('login')}
       />
       
       {/* 1. Hero Section */}
+      <main id="main-content">
       <section className="relative pt-40 pb-20 overflow-hidden min-h-screen flex flex-col justify-center">
         <div className="container mx-auto px-4 max-w-7xl relative z-10">
             <div className="flex flex-col lg:flex-row items-center gap-16">
@@ -893,6 +901,7 @@ export const MarketingPage = ({ onHostLogin, onPrivacyClick, onTermsClick }: any
       <Testimonial />
 
       {/* 7. Footer Section */}
+      </main>
       <Footer 
         onAuth={() => handleAuth('login')} 
         onHost={onHostLogin} 
