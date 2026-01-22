@@ -116,6 +116,13 @@ export const Navigation: React.FC = () => {
 
   return (
     <>
+    <a
+      href="#main-content"
+      className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[1000] focus:px-6 focus:py-3 focus:bg-med-blue focus:text-white focus:rounded-2xl focus:shadow-2xl focus:font-bold focus:uppercase focus:tracking-widest focus:text-[10px] transition-all"
+    >
+      Skip to Content
+    </a>
+
     {/* Top Navigation Bar */}
     <nav 
       className={`fixed top-0 left-0 right-0 z-[120] flex justify-center pointer-events-none transition-all duration-500 cubic-bezier(0.16, 1, 0.3, 1) ${
@@ -199,7 +206,8 @@ export const Navigation: React.FC = () => {
                 <button 
                     onClick={toggleTheme} 
                     className={`hidden lg:flex w-9 h-9 rounded-full items-center justify-center transition-all duration-300 ${isScrolled ? 'text-gray-400 hover:text-med-blue hover:bg-gray-100 dark:hover:bg-gray-800' : 'bg-white/10 hover:bg-white/20 text-white'}`}
-                    title="Toggle Theme"
+                    title={theme === 'dark' ? "Switch to Light Mode" : "Switch to Dark Mode"}
+                    aria-label={theme === 'dark' ? "Switch to light mode" : "Switch to dark mode"}
                 >
                     {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
                 </button>
@@ -250,7 +258,13 @@ export const Navigation: React.FC = () => {
                     <div className="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center"><Anchor size={20} /></div>
                     <span className="font-serif text-2xl font-bold">Menu</span>
                 </div>
-                <button onClick={() => setIsMobileMenuOpen(false)} className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center text-white"><X size={24} /></button>
+                    <button
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center text-white"
+                        aria-label="Close menu"
+                    >
+                        <X size={24} />
+                    </button>
             </div>
             <div className="flex-1 flex flex-col justify-center gap-6">
                 {displayedLinks.map((link, idx) => (
@@ -278,7 +292,11 @@ export const Navigation: React.FC = () => {
                 )}
             </div>
             <div className="pt-8 border-t border-white/10">
-                <button onClick={toggleTheme} className="w-full flex items-center justify-center gap-3 p-5 rounded-2xl bg-white/5 text-white border border-white/5">
+                <button
+                    onClick={toggleTheme}
+                    className="w-full flex items-center justify-center gap-3 p-5 rounded-2xl bg-white/5 text-white border border-white/5"
+                    aria-label={theme === 'dark' ? "Switch to light mode" : "Switch to dark mode"}
+                >
                     {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
                     <span className="text-xs font-bold uppercase tracking-widest">{theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
                 </button>

@@ -157,6 +157,22 @@ export const Gallery: React.FC = () => {
     setSelectedIndex((prev) => (prev === displayImages.length - 1 ? 0 : (prev as number) + 1));
   };
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (selectedIndex === null) return;
+      if (e.key === 'ArrowLeft') {
+        setSelectedIndex((prev) => (prev === 0 ? displayImages.length - 1 : (prev as number) - 1));
+      } else if (e.key === 'ArrowRight') {
+        setSelectedIndex((prev) => (prev === displayImages.length - 1 ? 0 : (prev as number) + 1));
+      } else if (e.key === 'Escape') {
+        setSelectedIndex(null);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedIndex, displayImages.length]);
+
   return (
     <section id="gallery" className="py-16 md:py-24 bg-med-sand dark:bg-slate-900 transition-colors duration-300">
       <div className="w-[92%] md:w-[85%] mx-auto">
@@ -330,7 +346,6 @@ export const Gallery: React.FC = () => {
                     onClick={() => setSelectedIndex(null)} 
                     variant="ghost" 
                     size="icon" 
-                    aria-label="Close gallery"
                     className="text-white hover:bg-white/10"
                     aria-label="Close lightbox"
                 >
@@ -343,7 +358,6 @@ export const Gallery: React.FC = () => {
                     onClick={handlePrev} 
                     variant="ghost" 
                     size="icon" 
-                    aria-label="Previous image"
                     className="text-white hover:bg-white/10"
                     aria-label="Previous image"
                 >
@@ -356,7 +370,6 @@ export const Gallery: React.FC = () => {
                     onClick={handleNext} 
                     variant="ghost" 
                     size="icon" 
-                    aria-label="Next image"
                     className="text-white hover:bg-white/10"
                     aria-label="Next image"
                 >
