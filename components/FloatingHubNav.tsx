@@ -201,7 +201,11 @@ export const FloatingHubNav: React.FC<FloatingHubNavProps> = ({
         <div className="fixed bottom-2 left-0 right-0 z-[130] flex justify-center pb-safe pointer-events-none group">
             <motion.div 
                 id="webos-home-pill"
-                className="relative w-36 h-2 md:w-48 md:h-2.5 bg-white/20 hover:bg-white/40 active:bg-white rounded-full cursor-pointer pointer-events-auto backdrop-blur-2xl shadow-[0_4px_20px_rgba(0,0,0,0.2)] border border-white/10 transition-all duration-300 overflow-hidden"
+                role="button"
+                tabIndex={0}
+                aria-label="Home Dashboard"
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') handlePillTap(); }}
+                className="relative w-36 h-2 md:w-48 md:h-2.5 bg-white/20 hover:bg-white/40 active:bg-white rounded-full cursor-pointer pointer-events-auto backdrop-blur-2xl shadow-[0_4px_20px_rgba(0,0,0,0.2)] border border-white/10 transition-all duration-300 overflow-hidden focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-transparent"
                 whileTap={{ scale: 0.95, backgroundColor: "rgba(255,255,255,0.9)" }}
                 whileHover={{ scale: 1.05 }}
                 drag="y"
@@ -317,7 +321,7 @@ export const FloatingHubNav: React.FC<FloatingHubNavProps> = ({
                                         group flex flex-col items-center justify-end gap-2
                                         min-w-[68px] md:min-w-[80px] 
                                         pb-3 pt-3
-                                        rounded-[2.5rem] transition-all duration-300 relative
+                                        rounded-[2.5rem] transition-all duration-300 relative focus-visible:ring-2 focus-visible:ring-white outline-none
                                         ${isActive ? 'bg-white/10' : 'hover:bg-white/5'}
                                     `}
                                 >

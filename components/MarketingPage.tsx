@@ -161,9 +161,10 @@ const ButtonComp = ({
   icon: Icon, 
   disabled = false, 
   size = 'md',
-  isLoading = false
+  isLoading = false,
+  ...props
 }: any) => {
-  const baseStyle = "inline-flex items-center justify-center font-bold tracking-widest uppercase transition-all duration-300 font-body relative overflow-hidden group rounded-full active:scale-95";
+  const baseStyle = "inline-flex items-center justify-center font-bold tracking-widest uppercase transition-all duration-300 font-body relative overflow-hidden group rounded-full active:scale-95 focus-visible:ring-2 focus-visible:ring-med-terracotta focus-visible:ring-offset-2 outline-none";
   
   const sizes = {
       sm: "px-6 py-2.5 text-[10px]",
@@ -184,6 +185,7 @@ const ButtonComp = ({
       className={`${baseStyle} ${variants[variant]} ${sizes[size]} ${className} ${disabled || isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
       onClick={disabled || isLoading ? undefined : onClick}
       disabled={disabled || isLoading}
+      {...props}
     >
       <span className="relative z-10 flex items-center">
         {isLoading ? <Loader2 size={16} className="animate-spin mr-2" /> : null}
@@ -513,8 +515,9 @@ const Navbar = ({ onAuth, onLogin }: { onAuth: () => void, onLogin: () => void }
         <div className="flex items-center gap-4">
           <button 
             onClick={toggleTheme}
-            className="w-9 h-9 flex items-center justify-center rounded-full bg-white/80 dark:bg-[#0f172a]/80 backdrop-blur-md border border-med-blue/10 dark:border-white/10 shadow-sm text-slate-500 dark:text-slate-400 hover:text-med-blue dark:hover:text-white transition-colors"
+            className="w-9 h-9 flex items-center justify-center rounded-full bg-white/80 dark:bg-[#0f172a]/80 backdrop-blur-md border border-med-blue/10 dark:border-white/10 shadow-sm text-slate-500 dark:text-slate-400 hover:text-med-blue dark:hover:text-white transition-colors focus-visible:ring-2 focus-visible:ring-med-blue dark:focus-visible:ring-white outline-none"
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           >
               {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
           </button>
@@ -723,6 +726,12 @@ export const MarketingPage = ({ onHostLogin, onPrivacyClick, onTermsClick }: any
 
   return (
     <div className="font-body bg-[#F5F2EB] dark:bg-[#0f172a] text-slate-800 dark:text-slate-200 selection:bg-med-terracotta selection:text-white transition-colors duration-300 relative">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-med-terracotta focus:text-white focus:rounded-full focus:shadow-xl focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-med-terracotta transition-all"
+      >
+        Skip to content
+      </a>
       <Styles />
       <Navbar 
         onAuth={() => handleAuth('host_signup')} 
@@ -730,7 +739,7 @@ export const MarketingPage = ({ onHostLogin, onPrivacyClick, onTermsClick }: any
       />
       
       {/* 1. Hero Section */}
-      <section className="relative pt-40 pb-20 overflow-hidden min-h-screen flex flex-col justify-center">
+      <section id="main-content" className="relative pt-40 pb-20 overflow-hidden min-h-screen flex flex-col justify-center">
         <div className="container mx-auto px-4 max-w-7xl relative z-10">
             <div className="flex flex-col lg:flex-row items-center gap-16">
                 
