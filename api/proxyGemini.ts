@@ -34,10 +34,13 @@ export default async function handler(req: any, res: any) {
     return res.status(200).json(response);
 
   } catch (error: any) {
+    // Security: Log full error details server-side only
     console.error("Gemini Proxy Error:", error);
+
+    // Security: Return generic error message to client to avoid information leakage
     return res.status(500).json({ 
-      error: error.message || 'Internal Server Error',
-      details: error.toString()
+      error: 'Failed to generate content',
+      message: 'An internal error occurred while processing your request.'
     });
   }
 }
