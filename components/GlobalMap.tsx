@@ -194,8 +194,11 @@ export const GlobalMap: React.FC = () => {
   const [openDropdown, setOpenDropdown] = useState<'price' | 'type' | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const { addToPlan, removeFromPlan, isInPlan, travelers } = useTripPlanner();
+  const { addToPlan, removeFromPlan, isInPlan, travelers, items } = useTripPlanner();
   const { user } = useUser();
+
+  // Memoized set of planned IDs for O(1) lookup during marker rendering
+  const plannedIds = useMemo(() => new Set(items.map(i => i.id)), [items]);
 
   // Close dropdowns on click outside
   useEffect(() => {
@@ -424,14 +427,13 @@ export const GlobalMap: React.FC = () => {
     iconAnchor: [12, 12],
   });
 
-  const handleMarkerClick = (item: MapItem) => {
+  const handleMarkerClick = useCallback((item: MapItem) => {
       setSelectedItem(item);
       setMapCenter([item.lat, item.lng]);
       setMapZoom(16);
-      // We do NOT set the search query here, to allow browsing without narrowing the filter
-  };
+  }, []);
 
-  const handlePlanToggle = () => {
+  const handlePlanToggle = useCallback(() => {
       if (!selectedItem) return;
       if (isInPlan(selectedItem.id)) {
           removeFromPlan(selectedItem.id);
@@ -447,7 +449,7 @@ export const GlobalMap: React.FC = () => {
               image: selectedItem.image
           });
       }
-  };
+  }, [selectedItem, isInPlan, removeFromPlan, addToPlan, travelers]);
 
   const filterCategories: CategoryType[] = ['All', 'Agenda', 'Favorites', 'Stay', 'Dining', 'Vineyard', 'Nightlife', 'Beach', 'Shopping', 'Activity'];
   const hasActiveFilters = !!searchQuery || !!priceFilter || !!tagFilter || isLGBTMode;
@@ -626,7 +628,7 @@ export const GlobalMap: React.FC = () => {
                   <MapMarker
                     key={item.id}
                     item={item}
-                    isBooked={isInPlan(item.id)}
+                    isBooked={plannedIds.has(item.id)}
                     isSelected={selectedItem?.id === item.id}
                     onClick={handleMarkerClick}
                   />
