@@ -1,21 +1,30 @@
 
 import { ChatSource, Type, ItinerarySuggestion } from "../types";
 import { DEFAULT_HOTEL_DATA, DEFAULT_DINING_DATA, DEFAULT_AGENDA_DATA, DEFAULT_EXPLORATION_DATA, DEFAULT_ACTIVITY_DATA } from '../data/defaults';
-import { GoogleGenAI, GenerateContentResponse, Content, Part } from "@google/genai";
+import { GenerateContentResponse, Content, Part } from "@google/genai";
 
 // --- Internal Helper ---
 const generateContent = async (params: { model: string, contents: any, config?: any }): Promise<any> => {
   try {
-      // @google/genai-sdk: Always use process.env.API_KEY directly when initializing.
-      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
-      const response = await ai.models.generateContent({
-          model: params.model,
-          contents: params.contents,
-          config: params.config
+      /**
+       * SECURITY: Call the server-side proxy instead of the SDK directly on the client.
+       * This prevents the API Key from being exposed in the browser.
+       */
+      const response = await fetch('/api/proxyGemini', {
+          method: 'POST',
+          headers: {
+              'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(params),
       });
-      return response;
+
+      if (!response.ok) {
+          throw new Error(`Proxy error: ${response.statusText}`);
+      }
+
+      return await response.json();
   } catch (e) {
-      console.error("Gemini SDK Error:", e);
+      console.error("Gemini Proxy Error:", e);
       throw e;
   }
 };

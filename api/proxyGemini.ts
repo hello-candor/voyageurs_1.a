@@ -30,14 +30,20 @@ export default async function handler(req: any, res: any) {
       config
     });
 
-    // Return the full response object
-    return res.status(200).json(response);
+    /**
+     * @google/genai-sdk: Explicitly include 'text' in the JSON response.
+     * The SDK response object uses a getter for .text which is lost during JSON serialization.
+     */
+    return res.status(200).json({
+      text: response.text,
+      candidates: response.candidates
+    });
 
   } catch (error: any) {
+    // SECURITY: Log the real error to the server console, but return a generic message to the client.
     console.error("Gemini Proxy Error:", error);
     return res.status(500).json({ 
-      error: error.message || 'Internal Server Error',
-      details: error.toString()
+      error: 'Internal Server Error'
     });
   }
 }
