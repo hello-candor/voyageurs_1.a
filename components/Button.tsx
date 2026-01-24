@@ -24,7 +24,7 @@ export const Button: React.FC<ButtonProps> = ({
   ...props
 }) => {
   
-  const baseStyles = "font-bold uppercase tracking-[0.2em] transition-all duration-300 flex items-center justify-center active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed";
+  const baseStyles = "font-bold uppercase tracking-[0.2em] transition-all duration-300 flex items-center justify-center active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-med-terracotta focus-visible:outline-none focus-visible:ring-offset-2";
   
   const variants = {
     // Primary: Saffron - stays dark enough for white text usually.
