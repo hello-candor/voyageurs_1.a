@@ -80,10 +80,22 @@ export const Gallery: React.FC = () => {
     if (selectedIndex !== null) {
       document.body.style.overflow = 'hidden';
       setModalImageLoaded(false); 
+
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') setSelectedIndex(null);
+        if (e.key === 'ArrowLeft') setSelectedIndex((prev) => (prev === 0 ? displayImages.length - 1 : (prev as number) - 1));
+        if (e.key === 'ArrowRight') setSelectedIndex((prev) => (prev === displayImages.length - 1 ? 0 : (prev as number) + 1));
+      };
+
+      window.addEventListener('keydown', handleKeyDown);
+      return () => {
+        window.removeEventListener('keydown', handleKeyDown);
+        document.body.style.overflow = 'unset';
+      };
     } else {
       document.body.style.overflow = 'unset';
     }
-  }, [selectedIndex]);
+  }, [selectedIndex, displayImages.length]);
 
   const handleTabChange = (tabId: string) => {
     setActiveTab(tabId);
@@ -330,9 +342,8 @@ export const Gallery: React.FC = () => {
                     onClick={() => setSelectedIndex(null)} 
                     variant="ghost" 
                     size="icon" 
-                    aria-label="Close gallery"
+                    aria-label="Close gallery lightbox"
                     className="text-white hover:bg-white/10"
-                    aria-label="Close lightbox"
                 >
                     <X size={24} />
                 </Button>
@@ -345,7 +356,6 @@ export const Gallery: React.FC = () => {
                     size="icon" 
                     aria-label="Previous image"
                     className="text-white hover:bg-white/10"
-                    aria-label="Previous image"
                 >
                     <ChevronLeft size={24} />
                 </Button>
@@ -358,7 +368,6 @@ export const Gallery: React.FC = () => {
                     size="icon" 
                     aria-label="Next image"
                     className="text-white hover:bg-white/10"
-                    aria-label="Next image"
                 >
                     <ChevronRight size={24} />
                 </Button>
