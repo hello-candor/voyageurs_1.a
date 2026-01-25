@@ -30,14 +30,21 @@ export default async function handler(req: any, res: any) {
       config
     });
 
+    // @google/genai-sdk: The .text() method must be called explicitly before serialization.
+    // We append it to the response object so the client can access it via response.text.
+    const responseData = {
+      ...response,
+      text: response.text()
+    };
+
     // Return the full response object
-    return res.status(200).json(response);
+    return res.status(200).json(responseData);
 
   } catch (error: any) {
+    // SECURITY: Log detailed error to server console, but return generic message to client
     console.error("Gemini Proxy Error:", error);
     return res.status(500).json({ 
-      error: error.message || 'Internal Server Error',
-      details: error.toString()
+      error: 'Internal Server Error'
     });
   }
 }
