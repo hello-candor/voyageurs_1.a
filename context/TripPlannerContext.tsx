@@ -181,44 +181,47 @@ export const TripPlannerProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }));
   }, [travelers, durationDays]);
 
-  const addToPlan = (item: PlanItem) => {
+  const addToPlan = React.useCallback((item: PlanItem) => {
     setItems(prev => {
       if (prev.find(i => i.id === item.id)) return prev;
       return [...prev, { ...item, bookingStatus: 'planned' }];
     });
     setPendingItem(item);
-  };
+  }, []);
 
-  const removeFromPlan = (id: string) => {
+  const removeFromPlan = React.useCallback((id: string) => {
     setItems(prev => prev.filter(i => i.id !== id));
-  };
+  }, []);
 
-  const markAsBooked = (id: string, confirmation?: string) => {
+  const markAsBooked = React.useCallback((id: string, confirmation?: string) => {
       setItems(prev => prev.map(i => i.id === id ? { ...i, bookingStatus: 'booked', bookingConfirmation: confirmation } : i));
-  };
+  }, []);
 
-  const isInPlan = (id: string) => {
-    return items.some(i => i.id === id);
-  };
+  // Performance: Convert array to Set for O(1) lookup in high-frequency render loops (like GlobalMap)
+  const itemIds = React.useMemo(() => new Set(items.map(i => i.id)), [items]);
 
-  const updateSettings = (newTravelers: number, newDays: number) => {
+  const isInPlan = React.useCallback((id: string) => {
+    return itemIds.has(id);
+  }, [itemIds]);
+
+  const updateSettings = React.useCallback((newTravelers: number, newDays: number) => {
     setTravelers(newTravelers);
     setDurationDays(newDays);
-  };
+  }, []);
 
-  const clearPlan = () => {
+  const clearPlan = React.useCallback(() => {
     setItems([]);
-  };
+  }, []);
 
-  const clearPendingItem = () => {
+  const clearPendingItem = React.useCallback(() => {
     setPendingItem(null);
-  };
+  }, []);
 
-  const focusItem = (item: PlanItem | null) => {
+  const focusItem = React.useCallback((item: PlanItem | null) => {
       setFocusedItem(item);
-  }
+  }, []);
 
-  const totalCost = items.reduce((sum, item) => sum + (item.cost || 0), 0);
+  const totalCost = React.useMemo(() => items.reduce((sum, item) => sum + (item.cost || 0), 0), [items]);
 
   const value = useMemo(() => ({
       items, 
@@ -235,7 +238,7 @@ export const TripPlannerProvider: React.FC<{ children: React.ReactNode }> = ({ c
       clearPlan, 
       clearPendingItem,
       focusItem
-  }), [items, travelers, durationDays, totalCost, pendingItem, focusedItem]);
+  }), [items, travelers, durationDays, totalCost, pendingItem, focusedItem, addToPlan, removeFromPlan, markAsBooked, isInPlan, updateSettings, clearPlan, clearPendingItem, focusItem]);
 
   return (
     <TripPlannerContext.Provider value={value}>
