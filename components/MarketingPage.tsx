@@ -265,7 +265,7 @@ const MarketingConcierge = () => {
                                     <p className="text-[9px] font-bold uppercase tracking-widest text-med-terracotta dark:text-[#C25E3E] mt-1">Voyageurs Guide</p>
                                 </div>
                             </div>
-                            <button onClick={() => setIsOpen(false)} className="p-2 text-gray-400 hover:text-med-terracotta dark:hover:text-[#C25E3E]"><X size={20} /></button>
+                            <button onClick={() => setIsOpen(false)} aria-label="Close Céleste chat" className="p-2 text-gray-400 hover:text-med-terracotta dark:hover:text-[#C25E3E]"><X size={20} /></button>
                         </div>
 
                         {/* Messages */}
@@ -307,7 +307,7 @@ const MarketingConcierge = () => {
                                 placeholder="Ask about features, pricing..." 
                                 className="flex-1 bg-paper-texture dark:bg-slate-800 rounded-xl px-4 py-3 text-xs outline-none focus:ring-1 focus:ring-med-terracotta/20 dark:text-white"
                             />
-                            <button type="submit" disabled={!input.trim() || isLoading} className="p-3 bg-med-blue text-white rounded-xl hover:bg-med-terracotta dark:hover:bg-[#C25E3E] transition-all disabled:opacity-50"><Send size={16}/></button>
+                            <button type="submit" disabled={!input.trim() || isLoading} aria-label="Send message" className="p-3 bg-med-blue text-white rounded-xl hover:bg-med-terracotta dark:hover:bg-[#C25E3E] transition-all disabled:opacity-50"><Send size={16}/></button>
                         </form>
                     </div>
                 )}
@@ -408,7 +408,7 @@ const AuthForm = ({ onBack, onComplete, initialMode = 'signup' }: { onBack: () =
 
   return (
     <div className="min-h-screen bg-[#F5F2EB] dark:bg-slate-950 flex items-center justify-center p-4 font-body bg-paper-texture relative">
-       <button onClick={onBack} className="absolute top-8 left-8 p-3 bg-white dark:bg-slate-900 rounded-full shadow-lg text-slate-400 hover:text-med-blue dark:hover:text-white transition-all"><ArrowRight className="rotate-180 w-6 h-6" /></button>
+       <button onClick={onBack} aria-label="Go back" className="absolute top-8 left-8 p-3 bg-white dark:bg-slate-900 rounded-full shadow-lg text-slate-400 hover:text-med-blue dark:hover:text-white transition-all"><ArrowRight className="rotate-180 w-6 h-6" /></button>
        <div className="w-full max-w-md bg-white dark:bg-slate-900 p-12 rounded-[2.5rem] shadow-2xl border border-slate-100 dark:border-slate-800">
           <div className="text-center mb-10">
             <Logo className="w-16 h-16 mx-auto mb-6" />
@@ -650,9 +650,9 @@ const Footer = ({ onAuth, onHost, onPrivacy, onTerms, onAbout }: any) => (
             The art of shared discovery. We replace the friction of coordination with elegance, so you can focus on what matters: the destination and the company you keep.
           </p>
           <div className="flex gap-4">
-            <a href="#" className="w-10 h-10 rounded-full bg-white dark:bg-slate-900 flex items-center justify-center text-slate-400 hover:text-med-blue dark:hover:text-white transition-colors border border-slate-200 dark:border-slate-800"><Instagram size={18} /></a>
-            <a href="#" className="w-10 h-10 rounded-full bg-white dark:bg-slate-900 flex items-center justify-center text-slate-400 hover:text-med-blue dark:hover:text-white transition-colors border border-slate-200 dark:border-slate-800"><Twitter size={18} /></a>
-            <a href="#" className="w-10 h-10 rounded-full bg-white dark:bg-slate-900 flex items-center justify-center text-slate-400 hover:text-med-blue dark:hover:text-white transition-colors border border-slate-200 dark:border-slate-800"><Facebook size={18} /></a>
+            <a href="#" aria-label="Follow on Instagram" className="w-10 h-10 rounded-full bg-white dark:bg-slate-900 flex items-center justify-center text-slate-400 hover:text-med-blue dark:hover:text-white transition-colors border border-slate-200 dark:border-slate-800"><Instagram size={18} /></a>
+            <a href="#" aria-label="Follow on Twitter" className="w-10 h-10 rounded-full bg-white dark:bg-slate-900 flex items-center justify-center text-slate-400 hover:text-med-blue dark:hover:text-white transition-colors border border-slate-200 dark:border-slate-800"><Twitter size={18} /></a>
+            <a href="#" aria-label="Follow on Facebook" className="w-10 h-10 rounded-full bg-white dark:bg-slate-900 flex items-center justify-center text-slate-400 hover:text-med-blue dark:hover:text-white transition-colors border border-slate-200 dark:border-slate-800"><Facebook size={18} /></a>
           </div>
         </div>
         

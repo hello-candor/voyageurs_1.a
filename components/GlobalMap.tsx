@@ -470,7 +470,7 @@ export const GlobalMap: React.FC = () => {
                         onChange={(e) => setSearchQuery(e.target.value)}
                         className="bg-transparent outline-none w-full text-sm font-medium text-med-blue dark:text-white placeholder:text-gray-400"
                       />
-                      {searchQuery && <button onClick={() => setSearchQuery('')}><X size={16} className="text-gray-400" /></button>}
+                      {searchQuery && <button onClick={() => setSearchQuery('')} aria-label="Clear search"><X size={16} className="text-gray-400" /></button>}
                   </div>
 
                   {/* Filter Buttons */}
@@ -653,6 +653,7 @@ export const GlobalMap: React.FC = () => {
                   {/* Close Button */}
                   <button 
                     onClick={handleCloseDetails} 
+                    aria-label="Close details"
                     className="absolute top-4 right-4 z-50 p-2 bg-black/20 hover:bg-black/40 text-white rounded-full transition-colors backdrop-blur-md"
                   >
                     <X size={20} />
