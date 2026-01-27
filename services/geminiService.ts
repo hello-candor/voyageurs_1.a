@@ -1,21 +1,19 @@
 
 import { ChatSource, Type, ItinerarySuggestion } from "../types";
 import { DEFAULT_HOTEL_DATA, DEFAULT_DINING_DATA, DEFAULT_AGENDA_DATA, DEFAULT_EXPLORATION_DATA, DEFAULT_ACTIVITY_DATA } from '../data/defaults';
-import { GoogleGenAI, GenerateContentResponse, Content, Part } from "@google/genai";
 
 // --- Internal Helper ---
 const generateContent = async (params: { model: string, contents: any, config?: any }): Promise<any> => {
   try {
-      // @google/genai-sdk: Always use process.env.API_KEY directly when initializing.
-      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
-      const response = await ai.models.generateContent({
-          model: params.model,
-          contents: params.contents,
-          config: params.config
+      const response = await fetch('/api/proxyGemini', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(params)
       });
-      return response;
+      if (!response.ok) throw new Error("AI Service Unavailable");
+      return await response.json();
   } catch (e) {
-      console.error("Gemini SDK Error:", e);
+      console.error("Gemini Proxy Error:", e);
       throw e;
   }
 };
@@ -147,17 +145,17 @@ export const askConcierge = async (
       finalPrompt = `[CURRENT USER CONTEXT: ${plannerContext}]\n\nUser Query: ${question}`;
     }
 
-    const contents: Content[] = [];
+    const contents: any[] = [];
 
     // History formatting
     history.forEach(msg => {
         contents.push({
             role: msg.role,
-            parts: [{ text: msg.text } as Part]
+            parts: [{ text: msg.text }]
         });
     });
 
-    const currentParts: Part[] = [];
+    const currentParts: any[] = [];
     if (imagePart) {
         currentParts.push({ 
             inlineData: { 
@@ -174,7 +172,7 @@ export const askConcierge = async (
     });
 
     // Use Gemini 3 Flash Preview for superior reasoning & search grounding
-    const response = await retryOperation<GenerateContentResponse>(() => generateContent({
+    const response = await retryOperation<any>(() => generateContent({
       model: 'gemini-3-flash-preview',
       contents: contents,
       config: { 
@@ -203,7 +201,7 @@ export const askConcierge = async (
     return result;
   } catch (error) {
     console.error("Concierge Error:", error);
-    return { text: "I'm currently unable to reach my contacts in Montpellier. Please ensure the API Key is set.", sources: [] };
+    return { text: "I'm currently unable to reach my contacts in Montpellier. Please try again later.", sources: [] };
   }
 };
 
@@ -215,14 +213,14 @@ export const askHostAssistant = async (
     try {
         const prompt = `[EVENT DATA CONTEXT]\n${eventContext}\n\n[USER QUESTION]\n${question}`;
         
-        const contents: Content[] = history.map(msg => ({
+        const contents: any[] = history.map(msg => ({
             role: msg.role,
-            parts: [{ text: msg.text } as Part]
+            parts: [{ text: msg.text }]
         }));
         
         contents.push({ role: 'user', parts: [{ text: prompt }] });
 
-        const response = await retryOperation<GenerateContentResponse>(() => generateContent({
+        const response = await retryOperation<any>(() => generateContent({
             model: 'gemini-3-flash-preview',
             contents: contents,
             config: {
@@ -243,7 +241,7 @@ export const coordinateGroupPlan = async (groupMembers: string[], interest: stri
     Suggest a specific meeting time, logistics (e.g. tram or carpool), and a small unique detail to make it special.
     Keep it elegant and helpful.`;
 
-    const response = await retryOperation<GenerateContentResponse>(() => generateContent({
+    const response = await retryOperation<any>(() => generateContent({
       // @google/genai-sdk: Updated model name.
       model: 'gemini-3-flash-preview',
       contents: prompt,
@@ -260,7 +258,7 @@ export const analyzeReceipt = async (base64Image: string, mimeType: string): Pro
   try {
     const prompt = "Analyze this receipt. Extract total amount (number), merchant name, date (YYYY-MM-DD), and a short description (e.g., 'Dinner at [Merchant]'). Return JSON: { \"amount\": number, \"merchant\": \"string\", \"date\": \"string\", \"description\": \"string\" }";
     
-    const response = await retryOperation<GenerateContentResponse>(() => generateContent({
+    const response = await retryOperation<any>(() => generateContent({
       // @google/genai-sdk: Updated model name for multimodal tasks.
       model: 'gemini-3-flash-preview', // Flash is perfect for fast multimodal extraction
       contents: {
@@ -299,7 +297,7 @@ export const getPlaceDetails = async (placeName: string, locationContext: string
 
   try {
     // Use 2.5 Flash with Google Maps Tool for accurate location data
-    const response = await retryOperation<GenerateContentResponse>(() => generateContent({
+    const response = await retryOperation<any>(() => generateContent({
       model: 'gemini-3-flash-preview', 
       contents: `Details for "${placeName}" in "${locationContext}". 
       Return ONLY JSON with these fields:
@@ -346,7 +344,7 @@ export const discoverMorePlaces = async (category: string, currentNames: string[
     Do NOT suggest these places: ${currentNames.join(', ')}.
     Return ONLY a JSON array of strings with the names.`;
     
-    const response = await retryOperation<GenerateContentResponse>(() => generateContent({
+    const response = await retryOperation<any>(() => generateContent({
       model: 'gemini-3-flash-preview', // 3 Flash for better creative suggestions
       contents: prompt,
       config: { 
@@ -385,7 +383,7 @@ export const getTripCostEstimate = async (originCity: string, destination: strin
   if (cached) return cached;
 
   try {
-    const response = await retryOperation<GenerateContentResponse>(() => generateContent({
+    const response = await retryOperation<any>(() => generateContent({
       model: 'gemini-3-flash-preview', 
       contents: `Estimate travel options for 1 person from "${originCity}" to Montpellier, France (${startDate} to ${endDate}).
       Focus strictly on primary Flight Hubs as the primary method of reaching Europe.
@@ -489,7 +487,7 @@ export const generateDraftItem = async (category: 'restaurant' | 'hotel' | 'acti
         For events, assume a default duration if unknown.
         If the place doesn't exist, create a plausible placeholder.`;
 
-        const response = await retryOperation<GenerateContentResponse>(() => generateContent({
+        const response = await retryOperation<any>(() => generateContent({
             model: 'gemini-3-flash-preview',
             contents: prompt,
             config: {
@@ -513,7 +511,7 @@ export const generateEmailDraft = async (topic: string, audience: string, sender
         Tone: Professional but warm, exciting, clear.
         Output ONLY JSON: { "subject": string, "body": string }`;
 
-        const response = await retryOperation<GenerateContentResponse>(() => generateContent({
+        const response = await retryOperation<any>(() => generateContent({
             model: 'gemini-3-flash-preview',
             contents: prompt,
             config: {
@@ -547,7 +545,7 @@ export const getItinerarySuggestions = async (interests: string[], timeOfDay: st
     
     Ensure real, existing places in ${location}.`;
 
-    const response = await retryOperation<GenerateContentResponse>(() => generateContent({
+    const response = await retryOperation<any>(() => generateContent({
       model: 'gemini-3-flash-preview',
       contents: prompt,
       config: {
