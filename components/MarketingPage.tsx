@@ -50,7 +50,6 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { AnimatePresence } from 'framer-motion';
-import { GoogleGenAI } from "@google/genai";
 import { useAuth } from '../context/AuthContext';
 import { useUser } from '../context/UserContext';
 import { useNotification } from '../context/NotificationContext';
@@ -79,8 +78,6 @@ KEY RULES:
 // --- Gemini API Helper ---
 const callMarketingGemini = async (prompt: string, history: any[] = []) => {
   try {
-    const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
-    
     const contents = history.map(msg => ({
       role: msg.role,
       parts: [{ text: msg.text }]
@@ -91,14 +88,21 @@ const callMarketingGemini = async (prompt: string, history: any[] = []) => {
       parts: [{ text: prompt }]
     });
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
-      contents: contents,
-      config: {
-        systemInstruction: MARKETING_SYSTEM_INSTRUCTION,
-        tools: [{ googleSearch: {} }]
-      }
+    const res = await fetch('/api/proxyGemini', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'gemini-3-flash-preview',
+        contents,
+        config: {
+          systemInstruction: MARKETING_SYSTEM_INSTRUCTION,
+          tools: [{ googleSearch: {} }]
+        }
+      })
     });
+
+    if (!res.ok) throw new Error('AI Proxy Error');
+    const response = await res.json();
 
     const text = response.text;
     const sources: any[] = [];
@@ -115,7 +119,7 @@ const callMarketingGemini = async (prompt: string, history: any[] = []) => {
 
     return { text: text || "I apologize, the connection is currently misty.", sources };
   } catch (error) {
-    console.error("Gemini API Error:", error);
+    console.error("Gemini Proxy Error:", error);
     return { text: "I apologize, I am currently navigating offline. Please try again later.", sources: [] };
   }
 };
