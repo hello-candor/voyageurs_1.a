@@ -163,7 +163,7 @@ const ButtonComp = ({
   size = 'md',
   isLoading = false
 }: any) => {
-  const baseStyle = "inline-flex items-center justify-center font-bold tracking-widest uppercase transition-all duration-300 font-body relative overflow-hidden group rounded-full active:scale-95";
+  const baseStyle = "inline-flex items-center justify-center font-bold tracking-widest uppercase transition-all duration-300 font-body relative overflow-hidden group rounded-full active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-med-terracotta focus-visible:ring-offset-2";
   
   const sizes = {
       sm: "px-6 py-2.5 text-[10px]",
