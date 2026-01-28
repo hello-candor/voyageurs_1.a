@@ -222,12 +222,14 @@ export const Activities: React.FC<ActivitiesProps> = ({ initialItemId }) => {
         }
     }, [initialItemId, allItemsList]);
 
+    const userInterestsSet = useMemo(() => new Set(user?.interests || []), [user?.interests]);
+
     const displayItems = useMemo(() => {
         let filtered = allItemsList;
         if (!isFavoritesMode) {
             filtered = filtered.filter(item => item.category === activeTab);
         } else {
-            filtered = filtered.filter(item => user?.interests?.includes(item.id));
+            filtered = filtered.filter(item => userInterestsSet.has(item.id));
         }
         if (isLGBTMode) {
             filtered = filtered.filter(item => item.category === 'lgbt' || item.isLGBTFriendly);
@@ -379,7 +381,7 @@ export const Activities: React.FC<ActivitiesProps> = ({ initialItemId }) => {
                             const isAdded = isInPlan(item.id);
                             const planItem = items.find(i => i.id === item.id);
                             const isBooked = planItem?.bookingStatus === 'booked';
-                            const isFavorite = user?.interests?.includes(item.id);
+                            const isFavorite = userInterestsSet.has(item.id);
                             const displayCost = item.pricingType === 'perPerson' ? item.baseCost * travelers : item.baseCost;
                             const isLGBT = item.category === 'lgbt' || item.isLGBTFriendly;
                             const totalInterests = interestCounts[item.id] || 0;

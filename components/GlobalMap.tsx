@@ -159,21 +159,6 @@ const MapMarker = React.memo(({ item, isSelected, isBooked, onClick }: MapMarker
 });
 
 export const GlobalMap: React.FC = () => {
-  // Pre-render static icon parts once per mount to avoid renderToStaticMarkup in render loop
-  // This significantly improves performance when rendering many markers
-  const heartIconHtml = useMemo(() => renderToStaticMarkup(<Heart size={10} fill="currentColor" />), []);
-  const checkIconHtml = useMemo(() => renderToStaticMarkup(<Check size={10} strokeWidth={4} />), []);
-
-  const categoryIconsHtml = useMemo<Record<string, string>>(() => ({
-      'Stay': renderToStaticMarkup(<div className="flex items-center justify-center w-full h-full text-white"><Bed size={16} strokeWidth={2.5} /></div>),
-      'Dining': renderToStaticMarkup(<div className="flex items-center justify-center w-full h-full text-white"><Utensils size={16} strokeWidth={2.5} /></div>),
-      'Vineyard': renderToStaticMarkup(<div className="flex items-center justify-center w-full h-full text-white"><Wine size={16} strokeWidth={2.5} /></div>),
-      'Nightlife': renderToStaticMarkup(<div className="flex items-center justify-center w-full h-full text-white"><Music size={16} strokeWidth={2.5} /></div>),
-      'Beach': renderToStaticMarkup(<div className="flex items-center justify-center w-full h-full text-white"><Umbrella size={16} strokeWidth={2.5} /></div>),
-      'Shopping': renderToStaticMarkup(<div className="flex items-center justify-center w-full h-full text-white"><ShoppingBag size={16} strokeWidth={2.5} /></div>),
-      'Activity': renderToStaticMarkup(<div className="flex items-center justify-center w-full h-full text-white"><Mountain size={16} strokeWidth={2.5} /></div>),
-      'Agenda': renderToStaticMarkup(<div className="flex items-center justify-center w-full h-full text-white"><Calendar size={16} strokeWidth={2.5} /></div>)
-  }), []);
 
   const [activeCategory, setActiveCategory] = useState<CategoryType>('All');
   const [selectedItem, setSelectedItem] = useState<MapItem | null>(null);
@@ -222,13 +207,14 @@ export const GlobalMap: React.FC = () => {
     }
   }, [selectedItem]);
 
+  const userInterestsSet = useMemo(() => new Set(user?.interests || []), [user?.interests]);
+
   // --- Data Aggregation ---
   const allLocations = useMemo(() => {
       const locs: MapItem[] = [];
-      const userInterests = user?.interests || [];
       const confirmedHotelName = user?.officialItinerary?.hotel?.name;
 
-      const isFav = (id: string) => userInterests.includes(id);
+      const isFav = (id: string) => userInterestsSet.has(id);
 
       // 1. Agenda Items (Manually mapped coordinates for specific venues)
       const agendaCoords: Record<string, [number, number]> = {
@@ -335,7 +321,7 @@ export const GlobalMap: React.FC = () => {
       });
 
       return locs;
-  }, [user]);
+  }, [user?.interests, user?.officialItinerary?.hotel?.name, userInterestsSet]);
 
   // --- Derived Data for Filters ---
   const availableTags = useMemo(() => {
