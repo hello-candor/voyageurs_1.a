@@ -79,8 +79,6 @@ KEY RULES:
 // --- Gemini API Helper ---
 const callMarketingGemini = async (prompt: string, history: any[] = []) => {
   try {
-    const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
-    
     const contents = history.map(msg => ({
       role: msg.role,
       parts: [{ text: msg.text }]
@@ -91,14 +89,21 @@ const callMarketingGemini = async (prompt: string, history: any[] = []) => {
       parts: [{ text: prompt }]
     });
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
-      contents: contents,
-      config: {
-        systemInstruction: MARKETING_SYSTEM_INSTRUCTION,
-        tools: [{ googleSearch: {} }]
-      }
+    const fetchResponse = await fetch('/api/proxyGemini', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'gemini-3-flash-preview',
+        contents,
+        config: {
+          systemInstruction: MARKETING_SYSTEM_INSTRUCTION,
+          tools: [{ googleSearch: {} }]
+        }
+      })
     });
+
+    if (!fetchResponse.ok) throw new Error('Proxy Error');
+    const response = await fetchResponse.json();
 
     const text = response.text;
     const sources: any[] = [];

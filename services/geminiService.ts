@@ -5,19 +5,18 @@ import { GoogleGenAI, GenerateContentResponse, Content, Part } from "@google/gen
 
 // --- Internal Helper ---
 const generateContent = async (params: { model: string, contents: any, config?: any }): Promise<any> => {
-  try {
-      // @google/genai-sdk: Always use process.env.API_KEY directly when initializing.
-      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
-      const response = await ai.models.generateContent({
-          model: params.model,
-          contents: params.contents,
-          config: params.config
-      });
-      return response;
-  } catch (e) {
-      console.error("Gemini SDK Error:", e);
-      throw e;
+  const response = await fetch('/api/proxyGemini', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params)
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json();
+    throw new Error(errorData.error || 'AI Proxy Error');
   }
+
+  return response.json();
 };
 
 // --- Simple Cache Implementation ---

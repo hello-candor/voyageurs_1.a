@@ -30,14 +30,17 @@ export default async function handler(req: any, res: any) {
       config
     });
 
-    // Return the full response object
-    return res.status(200).json(response);
+    // Return the response, explicitly including the text getter which is lost in serialization
+    return res.status(200).json({
+      ...response,
+      text: response.text
+    });
 
   } catch (error: any) {
     console.error("Gemini Proxy Error:", error);
+    // Secure error response: do not leak details to the client
     return res.status(500).json({ 
-      error: error.message || 'Internal Server Error',
-      details: error.toString()
+      error: 'Internal Server Error'
     });
   }
 }
