@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, useMemo } from 'react';
+import React, { createContext, useContext, useEffect, useState, useMemo, useCallback } from 'react';
 import { useUser } from './UserContext';
 import { PlanItem, PlanCategory, PricingType } from '../types';
 
@@ -197,9 +197,11 @@ export const TripPlannerProvider: React.FC<{ children: React.ReactNode }> = ({ c
       setItems(prev => prev.map(i => i.id === id ? { ...i, bookingStatus: 'booked', bookingConfirmation: confirmation } : i));
   };
 
-  const isInPlan = (id: string) => {
-    return items.some(i => i.id === id);
-  };
+  const plannedIds = useMemo(() => new Set(items.map(i => i.id)), [items]);
+
+  const isInPlan = useCallback((id: string) => {
+    return plannedIds.has(id);
+  }, [plannedIds]);
 
   const updateSettings = (newTravelers: number, newDays: number) => {
     setTravelers(newTravelers);
