@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, useRef, useDeferredValue } from 'react';
 import { MapContainer, TileLayer, Marker, useMap, ZoomControl, Circle, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -178,6 +178,7 @@ export const GlobalMap: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<CategoryType>('All');
   const [selectedItem, setSelectedItem] = useState<MapItem | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const deferredSearchQuery = useDeferredValue(searchQuery);
   const [mapCenter, setMapCenter] = useState<[number, number]>([43.610769, 3.876716]); // Montpellier Center
   const [mapZoom, setMapZoom] = useState(13);
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
@@ -358,14 +359,14 @@ export const GlobalMap: React.FC = () => {
               if (loc.category !== activeCategory) return false;
           }
 
-          if (searchQuery && !loc.name.toLowerCase().includes(searchQuery.toLowerCase())) return false;
+          if (deferredSearchQuery && !loc.name.toLowerCase().includes(deferredSearchQuery.toLowerCase())) return false;
           if (priceFilter && loc.priceLevel !== priceFilter) return false;
           if (tagFilter && !loc.tags?.includes(tagFilter)) return false;
           if (isLGBTMode && !loc.isLGBTFriendly) return false;
 
           return true;
       });
-  }, [allLocations, activeCategory, searchQuery, priceFilter, tagFilter, isLGBTMode]);
+  }, [allLocations, activeCategory, deferredSearchQuery, priceFilter, tagFilter, isLGBTMode]);
 
   // Reset filters on category change
   useEffect(() => {
@@ -424,12 +425,12 @@ export const GlobalMap: React.FC = () => {
     iconAnchor: [12, 12],
   });
 
-  const handleMarkerClick = (item: MapItem) => {
+  const handleMarkerClick = useCallback((item: MapItem) => {
       setSelectedItem(item);
       setMapCenter([item.lat, item.lng]);
       setMapZoom(16);
       // We do NOT set the search query here, to allow browsing without narrowing the filter
-  };
+  }, []);
 
   const handlePlanToggle = () => {
       if (!selectedItem) return;
