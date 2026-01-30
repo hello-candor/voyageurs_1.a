@@ -50,7 +50,6 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { AnimatePresence } from 'framer-motion';
-import { GoogleGenAI } from "@google/genai";
 import { useAuth } from '../context/AuthContext';
 import { useUser } from '../context/UserContext';
 import { useNotification } from '../context/NotificationContext';
@@ -79,8 +78,7 @@ KEY RULES:
 // --- Gemini API Helper ---
 const callMarketingGemini = async (prompt: string, history: any[] = []) => {
   try {
-    const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
-    
+    // SECURE: Use server-side proxy to avoid exposing API Key in client bundle
     const contents = history.map(msg => ({
       role: msg.role,
       parts: [{ text: msg.text }]
@@ -91,20 +89,29 @@ const callMarketingGemini = async (prompt: string, history: any[] = []) => {
       parts: [{ text: prompt }]
     });
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
-      contents: contents,
-      config: {
-        systemInstruction: MARKETING_SYSTEM_INSTRUCTION,
-        tools: [{ googleSearch: {} }]
-      }
+    const response = await fetch('/api/proxyGemini', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            model: 'gemini-3-flash-preview',
+            contents: contents,
+            config: {
+                systemInstruction: MARKETING_SYSTEM_INSTRUCTION,
+                tools: [{ googleSearch: {} }]
+            }
+        })
     });
 
-    const text = response.text;
+    if (!response.ok) {
+        throw new Error(`AI Gateway Error: ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    const text = data.text;
     const sources: any[] = [];
     
-    if (response.candidates?.[0]?.groundingMetadata?.groundingChunks) {
-      response.candidates[0].groundingMetadata.groundingChunks.forEach((chunk: any) => {
+    if (data.candidates?.[0]?.groundingMetadata?.groundingChunks) {
+      data.candidates[0].groundingMetadata.groundingChunks.forEach((chunk: any) => {
         if (chunk.web?.uri && chunk.web?.title) {
             if (!sources.some(s => s.uri === chunk.web?.uri)) {
                 sources.push({ title: chunk.web.title, uri: chunk.web.uri });
