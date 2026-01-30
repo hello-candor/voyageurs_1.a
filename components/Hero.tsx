@@ -101,9 +101,13 @@ export const Hero: React.FC = () => {
         </div>
       </div>
 
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 animate-bounce pointer-events-auto cursor-pointer" onClick={handleScrollDown}>
+      <button
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 animate-bounce pointer-events-auto cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-med-blue rounded-full p-2"
+        onClick={handleScrollDown}
+        aria-label="Scroll to information"
+      >
         <ChevronDown className="text-white/70 hover:text-white transition-colors" size={32} />
-      </div>
+      </button>
 
     </section>
   );

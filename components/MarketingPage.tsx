@@ -163,7 +163,7 @@ const ButtonComp = ({
   size = 'md',
   isLoading = false
 }: any) => {
-  const baseStyle = "inline-flex items-center justify-center font-bold tracking-widest uppercase transition-all duration-300 font-body relative overflow-hidden group rounded-full active:scale-95";
+  const baseStyle = "inline-flex items-center justify-center font-bold tracking-widest uppercase transition-all duration-300 font-body relative overflow-hidden group rounded-full active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-med-terracotta focus-visible:ring-offset-2";
   
   const sizes = {
       sm: "px-6 py-2.5 text-[10px]",
@@ -265,7 +265,13 @@ const MarketingConcierge = () => {
                                     <p className="text-[9px] font-bold uppercase tracking-widest text-med-terracotta dark:text-[#C25E3E] mt-1">Voyageurs Guide</p>
                                 </div>
                             </div>
-                            <button onClick={() => setIsOpen(false)} className="p-2 text-gray-400 hover:text-med-terracotta dark:hover:text-[#C25E3E]"><X size={20} /></button>
+                            <button
+                                onClick={() => setIsOpen(false)}
+                                className="p-2 text-gray-400 hover:text-med-terracotta dark:hover:text-[#C25E3E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-med-terracotta rounded-lg"
+                                aria-label="Close chat window"
+                            >
+                                <X size={20} />
+                            </button>
                         </div>
 
                         {/* Messages */}
@@ -307,7 +313,14 @@ const MarketingConcierge = () => {
                                 placeholder="Ask about features, pricing..." 
                                 className="flex-1 bg-paper-texture dark:bg-slate-800 rounded-xl px-4 py-3 text-xs outline-none focus:ring-1 focus:ring-med-terracotta/20 dark:text-white"
                             />
-                            <button type="submit" disabled={!input.trim() || isLoading} className="p-3 bg-med-blue text-white rounded-xl hover:bg-med-terracotta dark:hover:bg-[#C25E3E] transition-all disabled:opacity-50"><Send size={16}/></button>
+                            <button
+                                type="submit"
+                                disabled={!input.trim() || isLoading}
+                                className="p-3 bg-med-blue text-white rounded-xl hover:bg-med-terracotta dark:hover:bg-[#C25E3E] transition-all disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-med-terracotta"
+                                aria-label="Send message"
+                            >
+                                <Send size={16}/>
+                            </button>
                         </form>
                     </div>
                 )}
@@ -408,7 +421,13 @@ const AuthForm = ({ onBack, onComplete, initialMode = 'signup' }: { onBack: () =
 
   return (
     <div className="min-h-screen bg-[#F5F2EB] dark:bg-slate-950 flex items-center justify-center p-4 font-body bg-paper-texture relative">
-       <button onClick={onBack} className="absolute top-8 left-8 p-3 bg-white dark:bg-slate-900 rounded-full shadow-lg text-slate-400 hover:text-med-blue dark:hover:text-white transition-all"><ArrowRight className="rotate-180 w-6 h-6" /></button>
+       <button
+            onClick={onBack}
+            className="absolute top-8 left-8 p-3 bg-white dark:bg-slate-900 rounded-full shadow-lg text-slate-400 hover:text-med-blue dark:hover:text-white transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-med-terracotta"
+            aria-label="Back"
+       >
+            <ArrowRight className="rotate-180 w-6 h-6" />
+       </button>
        <div className="w-full max-w-md bg-white dark:bg-slate-900 p-12 rounded-[2.5rem] shadow-2xl border border-slate-100 dark:border-slate-800">
           <div className="text-center mb-10">
             <Logo className="w-16 h-16 mx-auto mb-6" />
@@ -513,8 +532,9 @@ const Navbar = ({ onAuth, onLogin }: { onAuth: () => void, onLogin: () => void }
         <div className="flex items-center gap-4">
           <button 
             onClick={toggleTheme}
-            className="w-9 h-9 flex items-center justify-center rounded-full bg-white/80 dark:bg-[#0f172a]/80 backdrop-blur-md border border-med-blue/10 dark:border-white/10 shadow-sm text-slate-500 dark:text-slate-400 hover:text-med-blue dark:hover:text-white transition-colors"
+            className="w-9 h-9 flex items-center justify-center rounded-full bg-white/80 dark:bg-[#0f172a]/80 backdrop-blur-md border border-med-blue/10 dark:border-white/10 shadow-sm text-slate-500 dark:text-slate-400 hover:text-med-blue dark:hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-med-terracotta"
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           >
               {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
           </button>
