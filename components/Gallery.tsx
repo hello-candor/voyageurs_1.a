@@ -80,10 +80,18 @@ export const Gallery: React.FC = () => {
     if (selectedIndex !== null) {
       document.body.style.overflow = 'hidden';
       setModalImageLoaded(false); 
+
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') setSelectedIndex(null);
+        if (e.key === 'ArrowLeft') setSelectedIndex((prev) => (prev === 0 ? displayImages.length - 1 : (prev as number) - 1));
+        if (e.key === 'ArrowRight') setSelectedIndex((prev) => (prev === displayImages.length - 1 ? 0 : (prev as number) + 1));
+      };
+      window.addEventListener('keydown', handleKeyDown);
+      return () => window.removeEventListener('keydown', handleKeyDown);
     } else {
       document.body.style.overflow = 'unset';
     }
-  }, [selectedIndex]);
+  }, [selectedIndex, displayImages.length]);
 
   const handleTabChange = (tabId: string) => {
     setActiveTab(tabId);
@@ -237,8 +245,17 @@ export const Gallery: React.FC = () => {
                   {/* Upload Card - Only show in Community Tab */}
                   {activeTab === 'community' && user && (
                       <div 
+                        role="button"
+                        tabIndex={0}
+                        aria-label="Add photo to community gallery"
                         onClick={() => fileInputRef.current?.click()}
-                        className="flex flex-col items-center justify-center gap-3 p-6 rounded-2xl bg-med-blue/5 dark:bg-blue-900/20 border-2 border-dashed border-med-blue/20 hover:border-med-blue hover:bg-med-blue/10 transition-all cursor-pointer group row-span-1"
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                fileInputRef.current?.click();
+                            }
+                        }}
+                        className="flex flex-col items-center justify-center gap-3 p-6 rounded-2xl bg-med-blue/5 dark:bg-blue-900/20 border-2 border-dashed border-med-blue/20 hover:border-med-blue hover:bg-med-blue/10 transition-all cursor-pointer group row-span-1 focus-visible:ring-2 focus-visible:ring-med-terracotta focus-visible:ring-offset-2 outline-none"
                       >
                           <input 
                               type="file" 
@@ -330,7 +347,6 @@ export const Gallery: React.FC = () => {
                     onClick={() => setSelectedIndex(null)} 
                     variant="ghost" 
                     size="icon" 
-                    aria-label="Close gallery"
                     className="text-white hover:bg-white/10"
                     aria-label="Close lightbox"
                 >
@@ -343,7 +359,6 @@ export const Gallery: React.FC = () => {
                     onClick={handlePrev} 
                     variant="ghost" 
                     size="icon" 
-                    aria-label="Previous image"
                     className="text-white hover:bg-white/10"
                     aria-label="Previous image"
                 >
@@ -356,7 +371,6 @@ export const Gallery: React.FC = () => {
                     onClick={handleNext} 
                     variant="ghost" 
                     size="icon" 
-                    aria-label="Next image"
                     className="text-white hover:bg-white/10"
                     aria-label="Next image"
                 >
