@@ -50,7 +50,6 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { AnimatePresence } from 'framer-motion';
-import { GoogleGenAI } from "@google/genai";
 import { useAuth } from '../context/AuthContext';
 import { useUser } from '../context/UserContext';
 import { useNotification } from '../context/NotificationContext';
@@ -79,8 +78,6 @@ KEY RULES:
 // --- Gemini API Helper ---
 const callMarketingGemini = async (prompt: string, history: any[] = []) => {
   try {
-    const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
-    
     const contents = history.map(msg => ({
       role: msg.role,
       parts: [{ text: msg.text }]
@@ -91,20 +88,31 @@ const callMarketingGemini = async (prompt: string, history: any[] = []) => {
       parts: [{ text: prompt }]
     });
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
-      contents: contents,
-      config: {
-        systemInstruction: MARKETING_SYSTEM_INSTRUCTION,
-        tools: [{ googleSearch: {} }]
-      }
+    // Security Resolution: Use server-side proxy to protect API key
+    const response = await fetch('/api/proxyGemini', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'gemini-3-flash-preview',
+        contents,
+        config: {
+          systemInstruction: MARKETING_SYSTEM_INSTRUCTION,
+          tools: [{ googleSearch: {} }]
+        }
+      })
     });
 
-    const text = response.text;
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error || 'Proxy error');
+    }
+
+    const result = await response.json();
+    const text = result.text;
     const sources: any[] = [];
     
-    if (response.candidates?.[0]?.groundingMetadata?.groundingChunks) {
-      response.candidates[0].groundingMetadata.groundingChunks.forEach((chunk: any) => {
+    if (result.candidates?.[0]?.groundingMetadata?.groundingChunks) {
+      result.candidates[0].groundingMetadata.groundingChunks.forEach((chunk: any) => {
         if (chunk.web?.uri && chunk.web?.title) {
             if (!sources.some(s => s.uri === chunk.web?.uri)) {
                 sources.push({ title: chunk.web.title, uri: chunk.web.uri });
@@ -115,7 +123,7 @@ const callMarketingGemini = async (prompt: string, history: any[] = []) => {
 
     return { text: text || "I apologize, the connection is currently misty.", sources };
   } catch (error) {
-    console.error("Gemini API Error:", error);
+    console.error("Gemini Proxy Error:", error);
     return { text: "I apologize, I am currently navigating offline. Please try again later.", sources: [] };
   }
 };
