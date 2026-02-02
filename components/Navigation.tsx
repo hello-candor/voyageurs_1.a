@@ -198,8 +198,9 @@ export const Navigation: React.FC = () => {
             <div className="flex items-center justify-end gap-2 md:gap-3">
                 <button 
                     onClick={toggleTheme} 
-                    className={`hidden lg:flex w-9 h-9 rounded-full items-center justify-center transition-all duration-300 ${isScrolled ? 'text-gray-400 hover:text-med-blue hover:bg-gray-100 dark:hover:bg-gray-800' : 'bg-white/10 hover:bg-white/20 text-white'}`}
-                    title="Toggle Theme"
+                    className={`hidden lg:flex w-9 h-9 rounded-full items-center justify-center transition-all duration-300 ${isScrolled ? 'text-gray-400 hover:text-med-blue hover:bg-gray-100 dark:hover:bg-gray-800' : 'bg-white/10 hover:bg-white/20 text-white'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-med-terracotta focus-visible:ring-offset-2`}
+                    title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                    aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
                 >
                     {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
                 </button>
@@ -278,7 +279,12 @@ export const Navigation: React.FC = () => {
                 )}
             </div>
             <div className="pt-8 border-t border-white/10">
-                <button onClick={toggleTheme} className="w-full flex items-center justify-center gap-3 p-5 rounded-2xl bg-white/5 text-white border border-white/5">
+                <button
+                    onClick={toggleTheme}
+                    className="w-full flex items-center justify-center gap-3 p-5 rounded-2xl bg-white/5 text-white border border-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-med-terracotta focus-visible:ring-offset-2"
+                    title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                    aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                >
                     {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
                     <span className="text-xs font-bold uppercase tracking-widest">{theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
                 </button>
