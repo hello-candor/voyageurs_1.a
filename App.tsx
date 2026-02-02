@@ -94,6 +94,12 @@ const App = () => {
      return (
         <div className="min-h-screen font-sans selection:bg-med-terracotta/30 dark:bg-slate-900 transition-colors duration-300 flex flex-col overflow-x-hidden">
           <ThemeInjector />
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[1000] focus:px-6 focus:py-3 focus:bg-white dark:focus:bg-slate-800 focus:text-med-terracotta dark:focus:text-white focus:rounded-full focus:shadow-2xl focus:ring-2 focus:ring-med-terracotta focus:outline-none font-bold text-xs uppercase tracking-widest transition-all"
+          >
+            Skip to Content
+          </a>
           <Navigation />
           <main id="main-content" className="flex-1 w-full pb-24 lg:pb-0">
             <Hero />

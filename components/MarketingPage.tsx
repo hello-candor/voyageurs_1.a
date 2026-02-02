@@ -163,7 +163,7 @@ const ButtonComp = ({
   size = 'md',
   isLoading = false
 }: any) => {
-  const baseStyle = "inline-flex items-center justify-center font-bold tracking-widest uppercase transition-all duration-300 font-body relative overflow-hidden group rounded-full active:scale-95";
+  const baseStyle = "inline-flex items-center justify-center font-bold tracking-widest uppercase transition-all duration-300 font-body relative overflow-hidden group rounded-full active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-med-terracotta focus-visible:ring-offset-2";
   
   const sizes = {
       sm: "px-6 py-2.5 text-[10px]",
@@ -408,7 +408,14 @@ const AuthForm = ({ onBack, onComplete, initialMode = 'signup' }: { onBack: () =
 
   return (
     <div className="min-h-screen bg-[#F5F2EB] dark:bg-slate-950 flex items-center justify-center p-4 font-body bg-paper-texture relative">
-       <button onClick={onBack} className="absolute top-8 left-8 p-3 bg-white dark:bg-slate-900 rounded-full shadow-lg text-slate-400 hover:text-med-blue dark:hover:text-white transition-all"><ArrowRight className="rotate-180 w-6 h-6" /></button>
+       <button
+          onClick={onBack}
+          className="absolute top-8 left-8 p-3 bg-white dark:bg-slate-900 rounded-full shadow-lg text-slate-400 hover:text-med-blue dark:hover:text-white transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-med-terracotta focus-visible:ring-offset-2"
+          aria-label="Back"
+          title="Back"
+       >
+          <ArrowRight className="rotate-180 w-6 h-6" />
+       </button>
        <div className="w-full max-w-md bg-white dark:bg-slate-900 p-12 rounded-[2.5rem] shadow-2xl border border-slate-100 dark:border-slate-800">
           <div className="text-center mb-10">
             <Logo className="w-16 h-16 mx-auto mb-6" />
@@ -513,7 +520,8 @@ const Navbar = ({ onAuth, onLogin }: { onAuth: () => void, onLogin: () => void }
         <div className="flex items-center gap-4">
           <button 
             onClick={toggleTheme}
-            className="w-9 h-9 flex items-center justify-center rounded-full bg-white/80 dark:bg-[#0f172a]/80 backdrop-blur-md border border-med-blue/10 dark:border-white/10 shadow-sm text-slate-500 dark:text-slate-400 hover:text-med-blue dark:hover:text-white transition-colors"
+            className="w-9 h-9 flex items-center justify-center rounded-full bg-white/80 dark:bg-[#0f172a]/80 backdrop-blur-md border border-med-blue/10 dark:border-white/10 shadow-sm text-slate-500 dark:text-slate-400 hover:text-med-blue dark:hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-med-terracotta focus-visible:ring-offset-2"
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           >
               {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
@@ -650,9 +658,9 @@ const Footer = ({ onAuth, onHost, onPrivacy, onTerms, onAbout }: any) => (
             The art of shared discovery. We replace the friction of coordination with elegance, so you can focus on what matters: the destination and the company you keep.
           </p>
           <div className="flex gap-4">
-            <a href="#" className="w-10 h-10 rounded-full bg-white dark:bg-slate-900 flex items-center justify-center text-slate-400 hover:text-med-blue dark:hover:text-white transition-colors border border-slate-200 dark:border-slate-800"><Instagram size={18} /></a>
-            <a href="#" className="w-10 h-10 rounded-full bg-white dark:bg-slate-900 flex items-center justify-center text-slate-400 hover:text-med-blue dark:hover:text-white transition-colors border border-slate-200 dark:border-slate-800"><Twitter size={18} /></a>
-            <a href="#" className="w-10 h-10 rounded-full bg-white dark:bg-slate-900 flex items-center justify-center text-slate-400 hover:text-med-blue dark:hover:text-white transition-colors border border-slate-200 dark:border-slate-800"><Facebook size={18} /></a>
+            <a href="#" aria-label="Instagram" title="Instagram" className="w-10 h-10 rounded-full bg-white dark:bg-slate-900 flex items-center justify-center text-slate-400 hover:text-med-blue dark:hover:text-white transition-colors border border-slate-200 dark:border-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-med-terracotta focus-visible:ring-offset-2"><Instagram size={18} /></a>
+            <a href="#" aria-label="Twitter" title="Twitter" className="w-10 h-10 rounded-full bg-white dark:bg-slate-900 flex items-center justify-center text-slate-400 hover:text-med-blue dark:hover:text-white transition-colors border border-slate-200 dark:border-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-med-terracotta focus-visible:ring-offset-2"><Twitter size={18} /></a>
+            <a href="#" aria-label="Facebook" title="Facebook" className="w-10 h-10 rounded-full bg-white dark:bg-slate-900 flex items-center justify-center text-slate-400 hover:text-med-blue dark:hover:text-white transition-colors border border-slate-200 dark:border-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-med-terracotta focus-visible:ring-offset-2"><Facebook size={18} /></a>
           </div>
         </div>
         
@@ -724,13 +732,19 @@ export const MarketingPage = ({ onHostLogin, onPrivacyClick, onTermsClick }: any
   return (
     <div className="font-body bg-[#F5F2EB] dark:bg-[#0f172a] text-slate-800 dark:text-slate-200 selection:bg-med-terracotta selection:text-white transition-colors duration-300 relative">
       <Styles />
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[1000] focus:px-6 focus:py-3 focus:bg-white dark:focus:bg-slate-800 focus:text-med-terracotta dark:focus:text-white focus:rounded-full focus:shadow-2xl focus:ring-2 focus:ring-med-terracotta focus:outline-none font-bold text-xs uppercase tracking-widest transition-all"
+      >
+        Skip to Content
+      </a>
       <Navbar 
         onAuth={() => handleAuth('host_signup')} 
         onLogin={() => handleAuth('login')}
       />
       
       {/* 1. Hero Section */}
-      <section className="relative pt-40 pb-20 overflow-hidden min-h-screen flex flex-col justify-center">
+      <section id="main-content" className="relative pt-40 pb-20 overflow-hidden min-h-screen flex flex-col justify-center">
         <div className="container mx-auto px-4 max-w-7xl relative z-10">
             <div className="flex flex-col lg:flex-row items-center gap-16">
                 
