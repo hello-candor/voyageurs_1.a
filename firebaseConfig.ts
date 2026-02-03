@@ -63,5 +63,3 @@ export const storage = getStorage(app);
 export const db = initializeFirestore(app, {
   experimentalForceLongPolling: true,
 });
-
-console.log(`%c 🔥 Firebase Configured: ${firebaseConfig.projectId}`, 'color: #D67252; font-weight: bold;');

@@ -30,14 +30,20 @@ export default async function handler(req: any, res: any) {
       config
     });
 
-    // Return the full response object
-    return res.status(200).json(response);
+    // Return the response object, explicitly including the 'text' property
+    // as it's often a getter that gets lost during JSON serialization.
+    return res.status(200).json({
+      ...response,
+      text: response.text
+    });
 
   } catch (error: any) {
+    // Log detailed error for server-side debugging
     console.error("Gemini Proxy Error:", error);
+
+    // Return a generic error message to the client to avoid information leakage
     return res.status(500).json({ 
-      error: error.message || 'Internal Server Error',
-      details: error.toString()
+      error: 'I apologize, I am currently navigating offline. Please try again later.'
     });
   }
 }
