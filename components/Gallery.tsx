@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { X, ChevronLeft, ChevronRight, Loader2, Maximize2, Landmark, Mountain, Wine, Sparkles, Camera, Plus, Check } from 'lucide-react';
 import { useAppConfig } from '../context/AppConfigContext';
 import { discoverMorePlaces, getPlaceDetails } from '../services/geminiService';
@@ -76,14 +76,46 @@ export const Gallery: React.FC = () => {
   const allImages = [...activeCollection.images, ...currentDynamic];
   const displayImages = allImages;
 
+  const goToPrev = useCallback(() => {
+    setSelectedIndex((prev) => {
+      if (prev === null) return null;
+      return prev === 0 ? displayImages.length - 1 : prev - 1;
+    });
+  }, [displayImages.length]);
+
+  const goToNext = useCallback(() => {
+    setSelectedIndex((prev) => {
+      if (prev === null) return null;
+      return prev === displayImages.length - 1 ? 0 : prev + 1;
+    });
+  }, [displayImages.length]);
+
   useEffect(() => {
     if (selectedIndex !== null) {
       document.body.style.overflow = 'hidden';
-      setModalImageLoaded(false); 
+      setModalImageLoaded(false);
+
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') setSelectedIndex(null);
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          goToPrev();
+        }
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          goToNext();
+        }
+      };
+
+      window.addEventListener('keydown', handleKeyDown);
+      return () => {
+        window.removeEventListener('keydown', handleKeyDown);
+        document.body.style.overflow = 'unset';
+      };
     } else {
       document.body.style.overflow = 'unset';
     }
-  }, [selectedIndex]);
+  }, [selectedIndex, goToPrev, goToNext]);
 
   const handleTabChange = (tabId: string) => {
     setActiveTab(tabId);
@@ -147,14 +179,12 @@ export const Gallery: React.FC = () => {
 
   const handlePrev = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (selectedIndex === null) return;
-    setSelectedIndex((prev) => (prev === 0 ? displayImages.length - 1 : (prev as number) - 1));
+    goToPrev();
   };
 
   const handleNext = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (selectedIndex === null) return;
-    setSelectedIndex((prev) => (prev === displayImages.length - 1 ? 0 : (prev as number) + 1));
+    goToNext();
   };
 
   return (
@@ -330,9 +360,9 @@ export const Gallery: React.FC = () => {
                     onClick={() => setSelectedIndex(null)} 
                     variant="ghost" 
                     size="icon" 
-                    aria-label="Close gallery"
                     className="text-white hover:bg-white/10"
                     aria-label="Close lightbox"
+                    title="Close (Esc)"
                 >
                     <X size={24} />
                 </Button>
@@ -343,9 +373,9 @@ export const Gallery: React.FC = () => {
                     onClick={handlePrev} 
                     variant="ghost" 
                     size="icon" 
-                    aria-label="Previous image"
                     className="text-white hover:bg-white/10"
                     aria-label="Previous image"
+                    title="Previous (←)"
                 >
                     <ChevronLeft size={24} />
                 </Button>
@@ -356,9 +386,9 @@ export const Gallery: React.FC = () => {
                     onClick={handleNext} 
                     variant="ghost" 
                     size="icon" 
-                    aria-label="Next image"
                     className="text-white hover:bg-white/10"
                     aria-label="Next image"
+                    title="Next (→)"
                 >
                     <ChevronRight size={24} />
                 </Button>
