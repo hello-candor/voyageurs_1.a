@@ -198,7 +198,7 @@ export const Navigation: React.FC = () => {
             <div className="flex items-center justify-end gap-2 md:gap-3">
                 <button 
                     onClick={toggleTheme} 
-                    className={`hidden lg:flex w-9 h-9 rounded-full items-center justify-center transition-all duration-300 ${isScrolled ? 'text-gray-400 hover:text-med-blue hover:bg-gray-100 dark:hover:bg-gray-800' : 'bg-white/10 hover:bg-white/20 text-white'}`}
+                    className={`hidden lg:flex w-9 h-9 rounded-full items-center justify-center transition-all duration-300 ${isScrolled ? 'text-gray-400 hover:text-med-blue hover:bg-gray-100 dark:hover:bg-gray-800' : 'bg-white/10 hover:bg-white/20 text-white'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-med-terracotta focus-visible:ring-offset-2`}
                     title="Toggle Theme"
                 >
                     {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
@@ -211,7 +211,7 @@ export const Navigation: React.FC = () => {
                     onClick={handleRSVPAction} 
                     className={`group flex items-center gap-2 pl-4 pr-5 py-2 md:py-2.5 rounded-full transition-all duration-300 font-bold text-[10px] uppercase tracking-widest shadow-lg active:scale-95 whitespace-nowrap
                     ${isScrolled ? 'bg-med-terracotta text-white hover:bg-med-blue' : 'bg-med-terracotta text-white hover:bg-[#c56143]'}
-                    `}
+                    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-med-terracotta focus-visible:ring-offset-2`}
                 >
                     {user ? (
                         <>

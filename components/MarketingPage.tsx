@@ -163,7 +163,7 @@ const ButtonComp = ({
   size = 'md',
   isLoading = false
 }: any) => {
-  const baseStyle = "inline-flex items-center justify-center font-bold tracking-widest uppercase transition-all duration-300 font-body relative overflow-hidden group rounded-full active:scale-95";
+  const baseStyle = "inline-flex items-center justify-center font-bold tracking-widest uppercase transition-all duration-300 font-body relative overflow-hidden group rounded-full active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-med-terracotta focus-visible:ring-offset-2";
   
   const sizes = {
       sm: "px-6 py-2.5 text-[10px]",
@@ -317,7 +317,8 @@ const MarketingConcierge = () => {
                 onClick={() => setIsOpen(!isOpen)}
                 aria-label={isOpen ? "Close Céleste AI Chat" : "Open Céleste AI Chat"}
                 className={`w-14 h-14 rounded-full flex items-center justify-center text-white shadow-2xl transition-all duration-500 hover:scale-110 active:scale-95 group relative z-[110] 
-                ${isOpen ? 'bg-med-terracotta dark:bg-[#C25E3E] rotate-90' : 'bg-med-blue dark:bg-[#C25E3E] hover:bg-med-terracotta dark:hover:bg-[#A04028]'}`}
+                ${isOpen ? 'bg-med-terracotta dark:bg-[#C25E3E] rotate-90' : 'bg-med-blue dark:bg-[#C25E3E] hover:bg-med-terracotta dark:hover:bg-[#A04028]'}
+                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-med-terracotta focus-visible:ring-offset-2`}
             >
                 {isOpen ? <X size={24} /> : (
                     <>
@@ -723,6 +724,12 @@ export const MarketingPage = ({ onHostLogin, onPrivacyClick, onTermsClick }: any
 
   return (
     <div className="font-body bg-[#F5F2EB] dark:bg-[#0f172a] text-slate-800 dark:text-slate-200 selection:bg-med-terracotta selection:text-white transition-colors duration-300 relative">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[1000] focus:px-4 focus:py-2 focus:bg-med-terracotta focus:text-white focus:rounded-lg focus:shadow-xl focus:font-bold focus:uppercase focus:tracking-widest focus:text-xs"
+      >
+        Skip to content
+      </a>
       <Styles />
       <Navbar 
         onAuth={() => handleAuth('host_signup')} 
@@ -730,7 +737,7 @@ export const MarketingPage = ({ onHostLogin, onPrivacyClick, onTermsClick }: any
       />
       
       {/* 1. Hero Section */}
-      <section className="relative pt-40 pb-20 overflow-hidden min-h-screen flex flex-col justify-center">
+      <section id="main-content" className="relative pt-40 pb-20 overflow-hidden min-h-screen flex flex-col justify-center">
         <div className="container mx-auto px-4 max-w-7xl relative z-10">
             <div className="flex flex-col lg:flex-row items-center gap-16">
                 
