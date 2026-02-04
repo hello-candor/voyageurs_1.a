@@ -93,6 +93,12 @@ const App = () => {
   if (isVerified || (user && user.status !== 'Declined')) {
      return (
         <div className="min-h-screen font-sans selection:bg-med-terracotta/30 dark:bg-slate-900 transition-colors duration-300 flex flex-col overflow-x-hidden">
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[1000] focus:px-4 focus:py-2 focus:bg-med-terracotta focus:text-white focus:rounded-lg focus:shadow-xl focus:font-bold focus:uppercase focus:tracking-widest focus:text-xs"
+          >
+            Skip to content
+          </a>
           <ThemeInjector />
           <Navigation />
           <main id="main-content" className="flex-1 w-full pb-24 lg:pb-0">
