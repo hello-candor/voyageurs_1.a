@@ -12,16 +12,23 @@ export default async function handler(req: any, res: any) {
   }
 
   try {
-    // @google/genai-sdk: The API key must be obtained exclusively from process.env.API_KEY.
-    if (!process.env.API_KEY) {
-      console.error("Server Error: process.env.API_KEY is missing.");
+    const apiKey = process.env.API_KEY || process.env.GEMINI_API_KEY;
+
+    if (!apiKey) {
+      console.error("Server Error: Gemini API key is missing (API_KEY or GEMINI_API_KEY).");
       return res.status(500).json({ error: 'Server configuration error' });
     }
 
     const { model, contents, config } = req.body;
 
+    // Security: Only allow approved models to prevent unauthorized usage
+    const ALLOWED_MODELS = ['gemini-3-flash-preview'];
+    if (!ALLOWED_MODELS.includes(model)) {
+      return res.status(400).json({ error: 'Unauthorized model requested' });
+    }
+
     // @google/genai-sdk: Initialize with the mandatory API_KEY.
-    const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+    const ai = new GoogleGenAI({ apiKey });
     
     // Proxy the request to Gemini
     const response = await ai.models.generateContent({
@@ -30,14 +37,17 @@ export default async function handler(req: any, res: any) {
       config
     });
 
-    // Return the full response object
-    return res.status(200).json(response);
+    // Security & Compatibility: Explicitly include .text as getters are lost in JSON serialization
+    return res.status(200).json({
+      ...response,
+      text: response.text
+    });
 
   } catch (error: any) {
     console.error("Gemini Proxy Error:", error);
+    // Security: Do not leak error details to the client
     return res.status(500).json({ 
-      error: error.message || 'Internal Server Error',
-      details: error.toString()
+      error: 'Internal Server Error'
     });
   }
 }
