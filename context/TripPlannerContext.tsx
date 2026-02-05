@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, useMemo } from 'react';
+import React, { createContext, useContext, useEffect, useState, useMemo, useCallback } from 'react';
 import { useUser } from './UserContext';
 import { PlanItem, PlanCategory, PricingType } from '../types';
 
@@ -181,42 +181,46 @@ export const TripPlannerProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }));
   }, [travelers, durationDays]);
 
-  const addToPlan = (item: PlanItem) => {
+  // Performance: Memoize Set of item IDs for O(1) membership lookups
+  // This avoids O(N) Array.some checks in high-frequency render loops like Map markers
+  const itemIds = useMemo(() => new Set(items.map(i => i.id)), [items]);
+
+  const addToPlan = useCallback((item: PlanItem) => {
     setItems(prev => {
       if (prev.find(i => i.id === item.id)) return prev;
       return [...prev, { ...item, bookingStatus: 'planned' }];
     });
     setPendingItem(item);
-  };
+  }, []);
 
-  const removeFromPlan = (id: string) => {
+  const removeFromPlan = useCallback((id: string) => {
     setItems(prev => prev.filter(i => i.id !== id));
-  };
+  }, []);
 
-  const markAsBooked = (id: string, confirmation?: string) => {
+  const markAsBooked = useCallback((id: string, confirmation?: string) => {
       setItems(prev => prev.map(i => i.id === id ? { ...i, bookingStatus: 'booked', bookingConfirmation: confirmation } : i));
-  };
+  }, []);
 
-  const isInPlan = (id: string) => {
-    return items.some(i => i.id === id);
-  };
+  const isInPlan = useCallback((id: string) => {
+    return itemIds.has(id);
+  }, [itemIds]);
 
-  const updateSettings = (newTravelers: number, newDays: number) => {
+  const updateSettings = useCallback((newTravelers: number, newDays: number) => {
     setTravelers(newTravelers);
     setDurationDays(newDays);
-  };
+  }, []);
 
-  const clearPlan = () => {
+  const clearPlan = useCallback(() => {
     setItems([]);
-  };
+  }, []);
 
-  const clearPendingItem = () => {
+  const clearPendingItem = useCallback(() => {
     setPendingItem(null);
-  };
+  }, []);
 
-  const focusItem = (item: PlanItem | null) => {
+  const focusItem = useCallback((item: PlanItem | null) => {
       setFocusedItem(item);
-  }
+  }, []);
 
   const totalCost = items.reduce((sum, item) => sum + (item.cost || 0), 0);
 
