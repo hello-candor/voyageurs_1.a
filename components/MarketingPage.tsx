@@ -163,7 +163,7 @@ const ButtonComp = ({
   size = 'md',
   isLoading = false
 }: any) => {
-  const baseStyle = "inline-flex items-center justify-center font-bold tracking-widest uppercase transition-all duration-300 font-body relative overflow-hidden group rounded-full active:scale-95";
+  const baseStyle = "inline-flex items-center justify-center font-bold tracking-widest uppercase transition-all duration-300 font-body relative overflow-hidden group rounded-full active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-med-terracotta focus-visible:ring-offset-2";
   
   const sizes = {
       sm: "px-6 py-2.5 text-[10px]",
@@ -316,7 +316,8 @@ const MarketingConcierge = () => {
             <button 
                 onClick={() => setIsOpen(!isOpen)}
                 aria-label={isOpen ? "Close Céleste AI Chat" : "Open Céleste AI Chat"}
-                className={`w-14 h-14 rounded-full flex items-center justify-center text-white shadow-2xl transition-all duration-500 hover:scale-110 active:scale-95 group relative z-[110] 
+                title={isOpen ? "Close Céleste AI Chat" : "Open Céleste AI Chat"}
+                className={`w-14 h-14 rounded-full flex items-center justify-center text-white shadow-2xl transition-all duration-500 hover:scale-110 active:scale-95 group relative z-[110] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-med-terracotta focus-visible:ring-offset-2
                 ${isOpen ? 'bg-med-terracotta dark:bg-[#C25E3E] rotate-90' : 'bg-med-blue dark:bg-[#C25E3E] hover:bg-med-terracotta dark:hover:bg-[#A04028]'}`}
             >
                 {isOpen ? <X size={24} /> : (
@@ -513,8 +514,9 @@ const Navbar = ({ onAuth, onLogin }: { onAuth: () => void, onLogin: () => void }
         <div className="flex items-center gap-4">
           <button 
             onClick={toggleTheme}
-            className="w-9 h-9 flex items-center justify-center rounded-full bg-white/80 dark:bg-[#0f172a]/80 backdrop-blur-md border border-med-blue/10 dark:border-white/10 shadow-sm text-slate-500 dark:text-slate-400 hover:text-med-blue dark:hover:text-white transition-colors"
+            className="w-9 h-9 flex items-center justify-center rounded-full bg-white/80 dark:bg-[#0f172a]/80 backdrop-blur-md border border-med-blue/10 dark:border-white/10 shadow-sm text-slate-500 dark:text-slate-400 hover:text-med-blue dark:hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-med-terracotta focus-visible:ring-offset-2"
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           >
               {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
           </button>
@@ -723,14 +725,18 @@ export const MarketingPage = ({ onHostLogin, onPrivacyClick, onTermsClick }: any
 
   return (
     <div className="font-body bg-[#F5F2EB] dark:bg-[#0f172a] text-slate-800 dark:text-slate-200 selection:bg-med-terracotta selection:text-white transition-colors duration-300 relative">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-[500] focus:top-4 focus:left-4 focus:px-4 focus:py-2 focus:bg-med-terracotta focus:text-white focus:rounded-lg focus:font-bold focus:shadow-xl outline-none ring-2 ring-white ring-offset-2">
+        Skip to content
+      </a>
       <Styles />
       <Navbar 
         onAuth={() => handleAuth('host_signup')} 
         onLogin={() => handleAuth('login')}
       />
       
-      {/* 1. Hero Section */}
-      <section className="relative pt-40 pb-20 overflow-hidden min-h-screen flex flex-col justify-center">
+      <main id="main-content">
+        {/* 1. Hero Section */}
+        <section className="relative pt-40 pb-20 overflow-hidden min-h-screen flex flex-col justify-center">
         <div className="container mx-auto px-4 max-w-7xl relative z-10">
             <div className="flex flex-col lg:flex-row items-center gap-16">
                 
@@ -900,6 +906,8 @@ export const MarketingPage = ({ onHostLogin, onPrivacyClick, onTermsClick }: any
         onTerms={() => setShowTerms(true)}
         onAbout={() => setShowAbout(true)} 
       />
+
+      </main>
 
       <PrivacyPolicyModal isOpen={showPrivacy} onClose={() => setShowPrivacy(false)} />
       <TermsModal isOpen={showTerms} onClose={() => setShowTerms(false)} />

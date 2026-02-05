@@ -1,3 +1,3 @@
-## 2025-05-14 - [Accessibility and Build Integrity]
-**Learning:** Micro-UX improvements like ARIA labels and form associations are critical for accessibility. However, maintaining build integrity is paramount; a truncated or broken file can prevent the app from loading entirely, which is the ultimate bad UX. Always verify builds after manual file reconstructions.
-**Action:** Use Playwright to verify both presence and correct attributes (like `aria-label` or `for`/`id` matching) to ensure UX touches are actually applied and functional.
+## 2025-05-15 - Accessibility and Discoverability Enhancements
+**Learning:** Icon-only buttons without tooltips or focus rings create a high cognitive load for keyboard and screen-reader users. Standardizing a high-contrast focus ring (`focus-visible:ring-med-terracotta`) and adding "Skip to Content" links significantly improves navigation efficiency for power users and those with assistive technologies.
+**Action:** Always include "Skip to Content" links in layout entry points and ensure interactive elements have semantic tags and visible focus states.

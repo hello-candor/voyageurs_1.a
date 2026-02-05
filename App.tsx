@@ -93,6 +93,9 @@ const App = () => {
   if (isVerified || (user && user.status !== 'Declined')) {
      return (
         <div className="min-h-screen font-sans selection:bg-med-terracotta/30 dark:bg-slate-900 transition-colors duration-300 flex flex-col overflow-x-hidden">
+          <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-[500] focus:top-4 focus:left-4 focus:px-4 focus:py-2 focus:bg-med-terracotta focus:text-white focus:rounded-lg focus:font-bold focus:shadow-xl outline-none ring-2 ring-white ring-offset-2">
+            Skip to content
+          </a>
           <ThemeInjector />
           <Navigation />
           <main id="main-content" className="flex-1 w-full pb-24 lg:pb-0">
@@ -104,16 +107,16 @@ const App = () => {
           <footer className="bg-slate-900 py-20 border-t border-white/5 relative z-10">
             <div className="w-full max-w-xl mx-auto flex flex-col items-center justify-center text-center px-6 space-y-5">
                 <div className="flex items-center justify-center gap-8 text-[13px] font-medium text-slate-400">
-                    <button onClick={() => setShowPrivacy(true)} className="hover:text-white transition-colors">Privacy Policy</button>
-                    <button onClick={() => setShowTerms(true)} className="hover:text-white transition-colors">Terms of Service</button>
-                    <button onClick={() => setShowAdmin(true)} className="hover:text-white transition-colors flex items-center gap-1.5 opacity-60 hover:opacity-100">
+                    <button onClick={() => setShowPrivacy(true)} className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-med-terracotta rounded px-1">Privacy Policy</button>
+                    <button onClick={() => setShowTerms(true)} className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-med-terracotta rounded px-1">Terms of Service</button>
+                    <button onClick={() => setShowAdmin(true)} className="hover:text-white transition-colors flex items-center gap-1.5 opacity-60 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-med-terracotta rounded px-1">
                       <Lock size={12} className="mb-0.5" /> Host Login
                     </button>
                 </div>
                 <p className="text-[13px] text-slate-500 font-medium">© 2026 Candor Digital Group. All rights reserved.</p>
             </div>
           </footer>
-          <button onClick={scrollToTop} aria-label="Scroll to top" className={`fixed z-[130] p-3 rounded-full bg-white/90 dark:bg-gray-800/90 text-med-blue shadow-xl transition-all duration-500 bottom-28 right-4 lg:bottom-10 lg:right-10 ${showScrollTop ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10 pointer-events-none'}`}>
+          <button onClick={scrollToTop} aria-label="Scroll to top" title="Scroll to top" className={`fixed z-[130] p-3 rounded-full bg-white/90 dark:bg-gray-800/90 text-med-blue shadow-xl transition-all duration-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-med-terracotta focus-visible:ring-offset-2 bottom-28 right-4 lg:bottom-10 lg:right-10 ${showScrollTop ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10 pointer-events-none'}`}>
             <ArrowUp size={20} strokeWidth={2.5} />
           </button>
           <Suspense fallback={null}>

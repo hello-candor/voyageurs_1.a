@@ -198,8 +198,9 @@ export const Navigation: React.FC = () => {
             <div className="flex items-center justify-end gap-2 md:gap-3">
                 <button 
                     onClick={toggleTheme} 
-                    className={`hidden lg:flex w-9 h-9 rounded-full items-center justify-center transition-all duration-300 ${isScrolled ? 'text-gray-400 hover:text-med-blue hover:bg-gray-100 dark:hover:bg-gray-800' : 'bg-white/10 hover:bg-white/20 text-white'}`}
+                    className={`hidden lg:flex w-9 h-9 rounded-full items-center justify-center transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-med-terracotta focus-visible:ring-offset-2 ${isScrolled ? 'text-gray-400 hover:text-med-blue hover:bg-gray-100 dark:hover:bg-gray-800' : 'bg-white/10 hover:bg-white/20 text-white'}`}
                     title="Toggle Theme"
+                    aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
                 >
                     {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
                 </button>
