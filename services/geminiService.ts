@@ -1,22 +1,45 @@
 
 import { ChatSource, Type, ItinerarySuggestion } from "../types";
 import { DEFAULT_HOTEL_DATA, DEFAULT_DINING_DATA, DEFAULT_AGENDA_DATA, DEFAULT_EXPLORATION_DATA, DEFAULT_ACTIVITY_DATA } from '../data/defaults';
-import { GoogleGenAI, GenerateContentResponse, Content, Part } from "@google/genai";
+
+// SENTINEL: Types defined locally to remove @google/genai dependency from frontend bundle.
+interface Content {
+  role: string;
+  parts: Part[];
+}
+
+interface Part {
+  text?: string;
+  inlineData?: {
+    data: string;
+    mimeType: string;
+  };
+}
+
+interface GenerateContentResponse {
+  text: string;
+  candidates?: any[];
+}
 
 // --- Internal Helper ---
 const generateContent = async (params: { model: string, contents: any, config?: any }): Promise<any> => {
   try {
-      // @google/genai-sdk: Always use process.env.API_KEY directly when initializing.
-      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
-      const response = await ai.models.generateContent({
-          model: params.model,
-          contents: params.contents,
-          config: params.config
-      });
-      return response;
+    // SENTINEL: Transitioned from direct SDK usage to a server-side proxy to protect API keys.
+    const response = await fetch('/api/proxyGemini', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(params)
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error || 'Failed to fetch from Gemini Proxy');
+    }
+
+    return await response.json();
   } catch (e) {
-      console.error("Gemini SDK Error:", e);
-      throw e;
+    console.error("Gemini Proxy Fetch Error:", e);
+    throw e;
   }
 };
 

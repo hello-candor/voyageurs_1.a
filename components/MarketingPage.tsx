@@ -50,7 +50,6 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { AnimatePresence } from 'framer-motion';
-import { GoogleGenAI } from "@google/genai";
 import { useAuth } from '../context/AuthContext';
 import { useUser } from '../context/UserContext';
 import { useNotification } from '../context/NotificationContext';
@@ -79,8 +78,6 @@ KEY RULES:
 // --- Gemini API Helper ---
 const callMarketingGemini = async (prompt: string, history: any[] = []) => {
   try {
-    const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
-    
     const contents = history.map(msg => ({
       role: msg.role,
       parts: [{ text: msg.text }]
@@ -91,14 +88,26 @@ const callMarketingGemini = async (prompt: string, history: any[] = []) => {
       parts: [{ text: prompt }]
     });
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
-      contents: contents,
-      config: {
-        systemInstruction: MARKETING_SYSTEM_INSTRUCTION,
-        tools: [{ googleSearch: {} }]
-      }
+    // SENTINEL: Transitioned from direct SDK usage to a server-side proxy to protect API keys.
+    const res = await fetch('/api/proxyGemini', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'gemini-3-flash-preview',
+        contents,
+        config: {
+          systemInstruction: MARKETING_SYSTEM_INSTRUCTION,
+          tools: [{ googleSearch: {} }]
+        }
+      })
     });
+
+    if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.error || 'Failed to fetch from Gemini Proxy');
+    }
+
+    const response = await res.json();
 
     const text = response.text;
     const sources: any[] = [];
