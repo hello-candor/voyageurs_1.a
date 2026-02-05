@@ -1,27 +1,27 @@
 
 import React, { useState, useEffect, Suspense } from 'react';
-import { Hero } from './components/Hero';
-import { MontpellierInfo } from './components/MontpellierInfo';
-import { PublicLogistics } from './components/PublicLogistics';
-import { Navigation } from './components/Navigation';
-import { TheCelebration } from './components/TheCelebration';
-import { Gallery } from './components/Gallery';
-import { InstallPrompt } from './components/InstallPrompt';
+import { Hero } from './Hero';
+import { MontpellierInfo } from './MontpellierInfo';
+import { PublicLogistics } from './PublicLogistics';
+import { Navigation } from './Navigation';
+import { TheCelebration } from './TheCelebration';
+import { Gallery } from './Gallery';
+import { InstallPrompt } from './InstallPrompt';
 import { ArrowUp, Lock, Loader2, Heart, Anchor } from 'lucide-react';
-import { useUser } from './context/UserContext';
-import { useAuth } from './context/AuthContext';
-import { useAppConfig } from './context/AppConfigContext';
-import { notificationService } from './services/notificationService';
-import { ThemeInjector } from './components/ThemeInjector';
-import { OSContainer } from './components/OSContainer';
+import { useUser } from '../context/UserContext';
+import { useAuth } from '../context/AuthContext';
+import { useAppConfig } from '../context/AppConfigContext';
+import { notificationService } from '../services/notificationService';
+import { ThemeInjector } from './ThemeInjector';
+import { OSContainer } from './OSContainer';
 
 // Lazy load heavy components
-const TravelHub = React.lazy(() => import('./components/TravelHub').then(module => ({ default: module.TravelHub }))) as any;
-const PrivacyPolicyModal = React.lazy(() => import('./components/PrivacyPolicyModal').then(module => ({ default: module.PrivacyPolicyModal }))) as any;
-const TermsModal = React.lazy(() => import('./components/TermsModal').then(module => ({ default: module.TermsModal }))) as any;
-const HostAdmin = React.lazy(() => import('./components/HostAdmin').then(module => ({ default: module.HostAdmin }))) as any;
-const MarketingPage = React.lazy(() => import('./components/MarketingPage').then(module => ({ default: module.MarketingPage }))) as any;
-const HostOnboarding = React.lazy(() => import('./components/HostOnboarding').then(module => ({ default: module.HostOnboarding }))) as any;
+const TravelHub = React.lazy(() => import('./TravelHub').then(module => ({ default: module.TravelHub }))) as any;
+const PrivacyPolicyModal = React.lazy(() => import('./PrivacyPolicyModal').then(module => ({ default: module.PrivacyPolicyModal }))) as any;
+const TermsModal = React.lazy(() => import('./TermsModal').then(module => ({ default: module.TermsModal }))) as any;
+const HostAdmin = React.lazy(() => import('./HostAdmin').then(module => ({ default: module.HostAdmin }))) as any;
+const MarketingPage = React.lazy(() => import('./MarketingPage').then(module => ({ default: module.MarketingPage }))) as any;
+const HostOnboarding = React.lazy(() => import('./HostOnboarding').then(module => ({ default: module.HostOnboarding }))) as any;
 
 const LoadingScreen = () => (
   <div className="fixed inset-0 bg-med-blue flex items-center justify-center z-[9999]">
