@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, useRef, useDeferredValue } from 'react';
 import { MapContainer, TileLayer, Marker, useMap, ZoomControl, Circle, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -159,25 +159,11 @@ const MapMarker = React.memo(({ item, isSelected, isBooked, onClick }: MapMarker
 });
 
 export const GlobalMap: React.FC = () => {
-  // Pre-render static icon parts once per mount to avoid renderToStaticMarkup in render loop
-  // This significantly improves performance when rendering many markers
-  const heartIconHtml = useMemo(() => renderToStaticMarkup(<Heart size={10} fill="currentColor" />), []);
-  const checkIconHtml = useMemo(() => renderToStaticMarkup(<Check size={10} strokeWidth={4} />), []);
-
-  const categoryIconsHtml = useMemo<Record<string, string>>(() => ({
-      'Stay': renderToStaticMarkup(<div className="flex items-center justify-center w-full h-full text-white"><Bed size={16} strokeWidth={2.5} /></div>),
-      'Dining': renderToStaticMarkup(<div className="flex items-center justify-center w-full h-full text-white"><Utensils size={16} strokeWidth={2.5} /></div>),
-      'Vineyard': renderToStaticMarkup(<div className="flex items-center justify-center w-full h-full text-white"><Wine size={16} strokeWidth={2.5} /></div>),
-      'Nightlife': renderToStaticMarkup(<div className="flex items-center justify-center w-full h-full text-white"><Music size={16} strokeWidth={2.5} /></div>),
-      'Beach': renderToStaticMarkup(<div className="flex items-center justify-center w-full h-full text-white"><Umbrella size={16} strokeWidth={2.5} /></div>),
-      'Shopping': renderToStaticMarkup(<div className="flex items-center justify-center w-full h-full text-white"><ShoppingBag size={16} strokeWidth={2.5} /></div>),
-      'Activity': renderToStaticMarkup(<div className="flex items-center justify-center w-full h-full text-white"><Mountain size={16} strokeWidth={2.5} /></div>),
-      'Agenda': renderToStaticMarkup(<div className="flex items-center justify-center w-full h-full text-white"><Calendar size={16} strokeWidth={2.5} /></div>)
-  }), []);
 
   const [activeCategory, setActiveCategory] = useState<CategoryType>('All');
   const [selectedItem, setSelectedItem] = useState<MapItem | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const deferredSearchQuery = useDeferredValue(searchQuery);
   const [mapCenter, setMapCenter] = useState<[number, number]>([43.610769, 3.876716]); // Montpellier Center
   const [mapZoom, setMapZoom] = useState(13);
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
@@ -225,10 +211,10 @@ export const GlobalMap: React.FC = () => {
   // --- Data Aggregation ---
   const allLocations = useMemo(() => {
       const locs: MapItem[] = [];
-      const userInterests = user?.interests || [];
+      const userInterestsSet = new Set(user?.interests || []);
       const confirmedHotelName = user?.officialItinerary?.hotel?.name;
 
-      const isFav = (id: string) => userInterests.includes(id);
+      const isFav = (id: string) => userInterestsSet.has(id);
 
       // 1. Agenda Items (Manually mapped coordinates for specific venues)
       const agendaCoords: Record<string, [number, number]> = {
@@ -358,14 +344,14 @@ export const GlobalMap: React.FC = () => {
               if (loc.category !== activeCategory) return false;
           }
 
-          if (searchQuery && !loc.name.toLowerCase().includes(searchQuery.toLowerCase())) return false;
+          if (deferredSearchQuery && !loc.name.toLowerCase().includes(deferredSearchQuery.toLowerCase())) return false;
           if (priceFilter && loc.priceLevel !== priceFilter) return false;
           if (tagFilter && !loc.tags?.includes(tagFilter)) return false;
           if (isLGBTMode && !loc.isLGBTFriendly) return false;
 
           return true;
       });
-  }, [allLocations, activeCategory, searchQuery, priceFilter, tagFilter, isLGBTMode]);
+  }, [allLocations, activeCategory, deferredSearchQuery, priceFilter, tagFilter, isLGBTMode]);
 
   // Reset filters on category change
   useEffect(() => {
@@ -424,14 +410,14 @@ export const GlobalMap: React.FC = () => {
     iconAnchor: [12, 12],
   });
 
-  const handleMarkerClick = (item: MapItem) => {
+  const handleMarkerClick = useCallback((item: MapItem) => {
       setSelectedItem(item);
       setMapCenter([item.lat, item.lng]);
       setMapZoom(16);
       // We do NOT set the search query here, to allow browsing without narrowing the filter
-  };
+  }, []);
 
-  const handlePlanToggle = () => {
+  const handlePlanToggle = useCallback(() => {
       if (!selectedItem) return;
       if (isInPlan(selectedItem.id)) {
           removeFromPlan(selectedItem.id);
@@ -447,7 +433,7 @@ export const GlobalMap: React.FC = () => {
               image: selectedItem.image
           });
       }
-  };
+  }, [selectedItem, isInPlan, removeFromPlan, addToPlan, travelers]);
 
   const filterCategories: CategoryType[] = ['All', 'Agenda', 'Favorites', 'Stay', 'Dining', 'Vineyard', 'Nightlife', 'Beach', 'Shopping', 'Activity'];
   const hasActiveFilters = !!searchQuery || !!priceFilter || !!tagFilter || isLGBTMode;
